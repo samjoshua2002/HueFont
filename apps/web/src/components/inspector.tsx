@@ -131,7 +131,7 @@ function Scanning({
     () => {
       if (prefersReducedMotion()) return;
       const split = SplitText.create(".scan-host", { type: "chars", charsClass: "hero-char" });
-      gsap.from(split.chars, { "--wdth": 125, "--wght": 200, opacity: 0, yPercent: 40, duration: 1.2, ease: "expo.out", stagger: 0.03 });
+      gsap.from(split.chars, { "--wdth": 100, "--wght": 200, opacity: 0, yPercent: 40, duration: 1.2, ease: "expo.out", stagger: 0.03 });
       gsap.from(".scan-frame", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", delay: 0.15 });
       return () => split.revert();
     },
@@ -170,7 +170,7 @@ function Scanning({
         />
 
         <div aria-live="polite" className="min-w-0">
-          <p className="text-sm text-white/50">{mode === "full" ? "Full render" : "Quick read"}</p>
+          <p className="text-sm text-white/50">Scanning</p>
           <h1 className="scan-host display mt-2 break-words text-[clamp(3rem,6.5vw,6.2rem)]">{host}</h1>
 
           {failed ? (
@@ -181,11 +181,6 @@ function Scanning({
                 <button type="button" onClick={onRetry} className="rounded-full bg-white px-5 py-3 font-medium text-black">
                   Try again
                 </button>
-                {mode === "full" && (
-                  <Link href={`/inspect?${new URLSearchParams({ url, mode: "quick" })}`} className="rounded-full border border-white/40 px-5 py-3 hover:bg-white/10">
-                    Try a quick read
-                  </Link>
-                )}
                 <Link href="/" className="px-3 py-3 underline underline-offset-4 opacity-80 hover:opacity-100">
                   Scan a different site
                 </Link>
@@ -293,7 +288,7 @@ function Results({
     () => {
       if (prefersReducedMotion()) return;
       const split = SplitText.create(".result-host", { type: "chars", charsClass: "hero-char" });
-      gsap.from(split.chars, { "--wdth": 125, "--wght": 200, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.025 });
+      gsap.from(split.chars, { "--wdth": 100, "--wght": 200, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.025 });
       gsap.from(".result-meta", { y: 16, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.2 });
       gsap.utils.toArray<HTMLElement>(".result-section").forEach((el) => {
         gsap.from(el, { y: 60, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } });
@@ -328,7 +323,7 @@ function Results({
         <SideRays intensity={0.55} />
         <div className="relative mx-auto max-w-[1500px] px-5 pb-14 pt-32 sm:px-8 lg:px-12">
           <p className="result-meta text-sm text-white/50">
-            {report.mode === "full" ? "Full render" : "Quick read"} in {seconds} s
+            Scanned in {seconds} s
           </p>
           <h1 className="result-host display mt-2 break-words text-[clamp(3.4rem,9vw,9rem)]">{host}</h1>
           {report.title && <p className="result-meta mt-5 max-w-[70ch] text-lg text-white/65">{report.title}</p>}
@@ -342,11 +337,6 @@ function Results({
             >
               {kitBusy ? "Preparing brand kit…" : "Download brand kit"}
             </button>
-            {report.mode === "quick" && (
-              <Link href={`/inspect?${new URLSearchParams({ url: report.url, mode: "full" })}`} className="rounded-full border border-white/40 px-5 py-3 hover:bg-white/10">
-                Run a full render
-              </Link>
-            )}
             <a href={report.finalUrl} target="_blank" rel="noreferrer" className="px-3 py-3 underline underline-offset-4 opacity-80 hover:opacity-100">
               Open the site
             </a>
@@ -376,7 +366,7 @@ function Results({
               <ul>
                 {nav.map((n) => (
                   <li key={n.href} className="border-b border-rule last:border-0">
-                    <a href={n.href} className="flex items-baseline justify-between px-5 py-3 hover:bg-booth">
+                    <a href={n.href} className="flex items-baseline justify-between px-5 py-3 hover:bg-well">
                       <span>{n.label}</span>
                       <span className="numeric text-graphite">{n.count}</span>
                     </a>

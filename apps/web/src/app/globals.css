@@ -6,15 +6,15 @@
   is the colour pulled from the site being inspected.
 */
 @theme {
-  --color-booth: #e6e6e6;
+  --color-booth: #ffffff;
   --color-sheet: #ffffff;
   --color-ink: #000000;
   --color-graphite: #4a4a4a;
   --color-ash: #8f8f8f;
-  --color-rule: #c4c4c4;
-  --color-well: #d6d6d6;
+  --color-rule: #dcdcdc;
+  --color-well: #f1f1f1;
 
-  --font-sans: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  --font-sans: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
 
   /* Modular scale, ratio 1.25 from a 16px base */
   --text-xs: 0.8rem;
@@ -57,21 +57,22 @@
 }
 
 @layer utilities {
-  /* The condensed display cut of Archivo — the voice of the whole product. */
+  /* Bricolage Grotesque, set tight and heavy for headlines. */
   .display {
-    font-variation-settings: "wdth" 62;
-    font-weight: 820;
-    letter-spacing: -0.01em;
-    line-height: 0.9;
+    font-variation-settings: "wdth" 82, "opsz" 96;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
   }
   .semi-condensed {
-    font-variation-settings: "wdth" 82;
+    font-variation-settings: "wdth" 92;
   }
   /* Type driven by CSS variables so GSAP can animate the width and weight axes. */
   .var-type,
   .hero-char {
-    font-variation-settings: "wdth" var(--wdth, 62);
-    font-weight: var(--wght, 820);
+    font-variation-settings: "wdth" var(--wdth, 82), "opsz" 96;
+    font-weight: var(--wght, 700);
+    letter-spacing: -0.035em;
   }
   .hero-char {
     display: inline-block;

@@ -86,7 +86,7 @@ export function ScanPreview({
             <span key={i} className="size-2.5 rounded-full border border-current opacity-40" />
           ))}
         </span>
-        <span className={`mx-auto max-w-[60%] truncate rounded-full px-4 py-1 ${dark ? "bg-white/[0.07]" : "bg-booth"}`}>{host}</span>
+        <span className={`mx-auto max-w-[60%] truncate rounded-full px-4 py-1 ${dark ? "bg-white/[0.07]" : "bg-well"}`}>{host}</span>
         {scanning ? (
           <span className="flex shrink-0 items-center gap-1.5 opacity-70">
             <span className="size-1.5 animate-pulse rounded-full bg-current" />

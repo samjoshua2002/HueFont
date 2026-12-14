@@ -15,7 +15,7 @@ export function Hero() {
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
       // Each letter arrives wide and light, then snaps into the condensed heavy cut.
       tl.from(split.chars, {
-        "--wdth": 125,
+        "--wdth": 100,
         "--wght": 200,
         yPercent: 60,
         opacity: 0,

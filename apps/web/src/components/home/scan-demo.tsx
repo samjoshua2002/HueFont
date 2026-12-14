@@ -162,7 +162,7 @@ export function ScanDemo() {
                     <span key={i} className="size-2 rounded-full border border-black" />
                   ))}
                 </span>
-                <span className="ml-2 rounded-full bg-booth px-3 py-1">emberandoak.example</span>
+                <span className="ml-2 rounded-full bg-well px-3 py-1">emberandoak.example</span>
               </figcaption>
               <div className="@container relative aspect-[16/11] overflow-hidden">
                 <div className="absolute inset-0 grayscale" aria-hidden>

@@ -21,8 +21,8 @@ export function LogoMark({ size = 28, className = "" }: { size?: number; classNa
 export function Wordmark({ className = "", size = "text-[1.55rem]" }: { className?: string; size?: string }) {
   return (
     <span className={`inline-flex items-baseline leading-none ${size} ${className}`}>
-      <span style={{ fontVariationSettings: '"wdth" 62', fontWeight: 860 }}>Hue</span>
-      <span style={{ fontVariationSettings: '"wdth" 125', fontWeight: 300 }}>Font</span>
+      <span style={{ fontVariationSettings: '"wdth" 75', fontWeight: 800 }}>Hue</span>
+      <span style={{ fontVariationSettings: '"wdth" 100', fontWeight: 300 }}>Font</span>
     </span>
   );
 }

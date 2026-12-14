@@ -1,6 +1,5 @@
-import { Compare, Faq } from "@/components/home/compare-faq";
+import { Faq } from "@/components/home/compare-faq";
 import { Exports } from "@/components/home/exports";
-import { Features } from "@/components/home/features";
 import { Hero } from "@/components/home/hero";
 import { ScanDemo } from "@/components/home/scan-demo";
 import { CtaFooter } from "@/components/site/footer";
@@ -12,10 +11,8 @@ export default function HomePage() {
       <Nav />
       <main>
         <Hero />
-        <Features />
         <ScanDemo />
         <Exports />
-        <Compare />
         <Faq />
       </main>
       <CtaFooter />

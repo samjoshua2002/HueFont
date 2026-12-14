@@ -16,13 +16,13 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       if (prefersReducedMotion()) return;
       gsap.fromTo(
         ".footer-hue",
-        { "--wdth": 125, "--wght": 200 },
-        { "--wdth": 62, "--wght": 880, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+        { "--wdth": 100, "--wght": 200 },
+        { "--wdth": 75, "--wght": 800, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
       );
       gsap.fromTo(
         ".footer-font",
-        { "--wdth": 62, "--wght": 880 },
-        { "--wdth": 125, "--wght": 200, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+        { "--wdth": 75, "--wght": 800 },
+        { "--wdth": 100, "--wght": 200, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
       );
     },
     { scope: root },
@@ -48,8 +48,8 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
           <span>Fonts and colours from any website.</span>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-6">
-          <Link href="/#features" className="hover:text-white">
-            Features
+          <Link href="/#how" className="hover:text-white">
+            How it works
           </Link>
           <Link href="/#faq" className="hover:text-white">
             FAQ
@@ -61,10 +61,10 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       </div>
 
       <p className="footer-word relative select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center leading-[0.78] text-white" aria-hidden>
-        <span className="footer-hue var-type inline-block text-[21vw]" style={{ "--wdth": 62, "--wght": 880 } as React.CSSProperties}>
+        <span className="footer-hue var-type inline-block text-[21vw]" style={{ "--wdth": 75, "--wght": 800 } as React.CSSProperties}>
           Hue
         </span>
-        <span className="footer-font var-type inline-block text-[21vw]" style={{ "--wdth": 125, "--wght": 200 } as React.CSSProperties}>
+        <span className="footer-font var-type inline-block text-[21vw]" style={{ "--wdth": 100, "--wght": 200 } as React.CSSProperties}>
           Font
         </span>
       </p>
