@@ -1,0 +1,20 @@
+{
+  "name": "huefont",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @huefont/api",
+    "dev:web": "npm run dev -w @huefont/web",
+    "build": "npm run build -w @huefont/api && npm run build -w @huefont/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

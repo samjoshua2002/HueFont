@@ -1,0 +1,24 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: huefont-api
+    runtime: docker
+    rootDir: .
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # Chromium needs memory: "standard" (2 GB) is the smallest plan that renders reliably.
+    plan: standard
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/core/**
+        - package-lock.json
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://huefont.com,https://www.huefont.com,https://huefont-*.vercel.app,http://localhost:3000
+      - key: MAX_CONCURRENT_SCANS
+        value: "3"
+      - key: SCAN_TIMEOUT_MS
+        value: "45000"

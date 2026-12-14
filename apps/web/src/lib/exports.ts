@@ -1,0 +1,71 @@
+import type { ColorReport, ScanReport, TypeStyle } from "@huefont/core";
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Token names: reuse the site's own variable names where it has them, else color-1, color-2… */
+function tokenNames(colors: ColorReport[]): string[] {
+  const used = new Set<string>();
+  return colors.map((c, i) => {
+    const fromVar = c.variables[0]?.replace(/^--/, "");
+    let name = fromVar ? slug(fromVar) : `color-${i + 1}`;
+    if (used.has(name)) name = `${name}-${i + 1}`;
+    used.add(name);
+    return name;
+  });
+}
+
+export function paletteCss(colors: ColorReport[]): string {
+  const names = tokenNames(colors);
+  return `:root {\n${colors.map((c, i) => `  --${names[i]}: ${c.hex};`).join("\n")}\n}\n`;
+}
+
+export function paletteTailwind(colors: ColorReport[]): string {
+  const names = tokenNames(colors);
+  return `@theme {\n${colors.map((c, i) => `  --color-${names[i].replace(/^color-/, "")}: ${c.hex};`).join("\n")}\n}\n`;
+}
+
+export function paletteJson(colors: ColorReport[]): string {
+  const names = tokenNames(colors);
+  return JSON.stringify(
+    Object.fromEntries(colors.map((c, i) => [names[i], { hex: c.hex, rgb: c.rgb, share: Number(c.share.toFixed(4)), roles: c.roles }])),
+    null,
+    2,
+  );
+}
+
+export function typeCss(t: TypeStyle): string {
+  return [
+    `font-family: ${t.stack || t.family};`,
+    `font-size: ${t.size};`,
+    `font-weight: ${t.weight};`,
+    `line-height: ${t.lineHeight};`,
+    t.letterSpacing !== "normal" ? `letter-spacing: ${t.letterSpacing};` : "",
+    t.textTransform !== "none" ? `text-transform: ${t.textTransform};` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export function typographyCss(styles: TypeStyle[]): string {
+  return styles.map((t) => `/* ${t.role} */\n.${t.role === "body" ? "body-text" : t.role} {\n  ${typeCss(t).replace(/\n/g, "\n  ")}\n}`).join("\n\n") + "\n";
+}
+
+/** Generated files that go into every brand-kit ZIP. */
+export function kitFiles(report: ScanReport): Record<string, string> {
+  return {
+    "palette.css": paletteCss(report.colors),
+    "palette.tailwind.css": paletteTailwind(report.colors),
+    "palette.json": paletteJson(report.colors),
+    "typography.css": typographyCss(report.typography),
+    "fonts.json": JSON.stringify(
+      report.fonts.map((f) => ({ name: f.name, source: f.source, weights: f.weights, usedBy: f.usedBy, link: f.specimenUrl })),
+      null,
+      2,
+    ),
+    "README.txt": `Brand kit for ${report.finalUrl}\nScanned with HueFont on ${new Date(report.scannedAt).toUTCString()}.\n\nFonts are listed in fonts.json, not included: font files are licensed by their owners.\nImages and logos belong to their owners and are provided for reference.\n`,
+  };
+}

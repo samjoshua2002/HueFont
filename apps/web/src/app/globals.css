@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+/*
+  HueFont — a neutral viewing booth.
+  The interface stays strictly achromatic so the only colour on screen
+  is the colour pulled from the site being inspected.
+*/
+@theme {
+  --color-booth: #e6e6e6;
+  --color-sheet: #ffffff;
+  --color-ink: #000000;
+  --color-graphite: #4a4a4a;
+  --color-ash: #8f8f8f;
+  --color-rule: #c4c4c4;
+  --color-well: #d6d6d6;
+
+  --font-sans: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+
+  /* Modular scale, ratio 1.25 from a 16px base */
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.563rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-booth);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern", "liga", "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-sheet);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  /* The condensed display cut of Archivo — the voice of the whole product. */
+  .display {
+    font-variation-settings: "wdth" 62;
+    font-weight: 820;
+    letter-spacing: -0.01em;
+    line-height: 0.9;
+  }
+  .semi-condensed {
+    font-variation-settings: "wdth" 82;
+  }
+  /* Type driven by CSS variables so GSAP can animate the width and weight axes. */
+  .var-type,
+  .hero-char {
+    font-variation-settings: "wdth" var(--wdth, 62);
+    font-weight: var(--wght, 820);
+  }
+  .hero-char {
+    display: inline-block;
+  }
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
+  .checker {
+    background-color: #f2f2f2;
+    background-image:
+      linear-gradient(45deg, #dedede 25%, transparent 25%),
+      linear-gradient(-45deg, #dedede 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #dedede 75%),
+      linear-gradient(-45deg, transparent 75%, #dedede 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+}
+
+/* ---------- The scan: greyscale page scrolling under an inverting band ---------- */
+
+.scan-viewport {
+  container-type: size;
+}
+
+.scan-page {
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 1.6s var(--ease-out-quint);
+}
+.scan-page[data-developed="true"] {
+  filter: none;
+}
+
+.scan-scroll {
+  animation: scan-scroll var(--scroll-duration, 18s) ease-in-out infinite alternate;
+}
+@keyframes scan-scroll {
+  0%,
+  6% {
+    transform: translateY(0);
+  }
+  94%,
+  100% {
+    transform: translateY(var(--scroll-distance, 0px));
+  }
+}
+
+.scan-band {
+  position: absolute;
+  inset-inline: 0;
+  height: 16%;
+  top: 0;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.55));
+  mix-blend-mode: difference;
+  pointer-events: none;
+  animation: scan-band 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.scan-band::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 0 18px 2px rgba(255, 255, 255, 0.8);
+}
+.scan-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 6.25% 10%;
+  mix-blend-mode: difference;
+}
+@keyframes scan-band {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100cqh);
+  }
+}
+
+.reveal-in {
+  animation: reveal-in 0.6s var(--ease-out-quint) both;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.swatch-in {
+  animation: swatch-in 0.5s var(--ease-out-quint) both;
+  transform-origin: left;
+}
+@keyframes swatch-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-scroll,
+  .scan-band,
+  .reveal-in,
+  .swatch-in {
+    animation: none !important;
+  }
+  .scan-band {
+    display: none;
+  }
+  .scan-page {
+    transition: none;
+  }
+}
