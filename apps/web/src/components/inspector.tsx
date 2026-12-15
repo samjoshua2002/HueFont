@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Annotation, ColorReport, FontReport, ScanMode, ScanReport, ScanStage } from "@huefont/core";
 import { downloadZip, hostOf, streamScan } from "@/lib/api";
 import { kitFiles } from "@/lib/exports";
@@ -90,7 +90,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
         </Link>
       </Nav>
       {state.status === "done" && state.report ? (
-        <Results report={state.report} preview={state.preview} families={families} />
+        <Results report={state.report} families={families} />
       ) : (
         <Scanning
           host={host}
@@ -268,11 +268,9 @@ function Scanning({
 
 function Results({
   report,
-  preview,
   families,
 }: {
   report: ScanReport;
-  preview?: PreviewImage;
   families: Record<string, string>;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -281,16 +279,6 @@ function Results({
   const [kitBusy, setKitBusy] = useState(false);
   const [kitMessage, setKitMessage] = useState<string | null>(null);
   const seconds = (report.durationMs / 1000).toFixed(1);
-
-  const nav = useMemo(
-    () => [
-      { href: "#fonts", label: "Fonts", count: report.fonts.length },
-      { href: "#type", label: "Type scale", count: report.typography.length },
-      { href: "#colours", label: "Colour", count: report.colors.length },
-      { href: "#assets", label: "Assets", count: report.assets.length },
-    ],
-    [report],
-  );
 
   useGSAP(
     () => {
@@ -372,23 +360,7 @@ function Results({
       </header>
 
       <main className="bg-booth">
-        <div className="mx-auto grid max-w-[1500px] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:px-12">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            {preview && <ScanPreview image={preview} host={host} scanning={false} developed annotations={report.annotations} />}
-            <nav aria-label="Sections" className="mt-6 overflow-hidden rounded-2xl border border-ink bg-sheet">
-              <ul>
-                {nav.map((n) => (
-                  <li key={n.href} className="border-b border-rule last:border-0">
-                    <a href={n.href} className="flex items-baseline justify-between px-5 py-3 hover:bg-booth">
-                      <span>{n.label}</span>
-                      <span className="numeric text-graphite">{n.count}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </aside>
-
+        <div className="mx-auto max-w-[1500px] px-5 py-16 sm:px-8 lg:px-12">
           <div className="min-w-0 space-y-24">
             <div className="result-section">
               <FontsSection fonts={report.fonts} families={families} />
