@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Annotation, ColorReport, FontReport, ScanMode, ScanReport, ScanStage } from "@huefont/core";
 import { downloadZip, hostOf, streamScan } from "@/lib/api";
@@ -30,13 +31,46 @@ interface ScanState {
 }
 
 const EMPTY_FONTS: FontReport[] = [];
+const COMPLETED_SCAN_KEY = "huefont:completed-scan";
+
+function clearCompletedScan() {
+  try {
+    sessionStorage.removeItem(COMPLETED_SCAN_KEY);
+  } catch {
+    /* ignore storage errors */
+  }
+}
 
 export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
+  const router = useRouter();
   const host = hostOf(url);
   const [state, setState] = useState<ScanState>({ status: "scanning", log: [] });
   const [attempt, setAttempt] = useState(0);
+  const [reloadPrompt, setReloadPrompt] = useState<"pending" | "ask" | "none">("pending");
 
   useEffect(() => {
+    if (attempt > 0) {
+      clearCompletedScan();
+      setReloadPrompt("none");
+      return;
+    }
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    let hadResults = false;
+    try {
+      hadResults = sessionStorage.getItem(COMPLETED_SCAN_KEY) === url;
+    } catch {
+      hadResults = false;
+    }
+    if (nav?.type === "reload" && hadResults) {
+      setReloadPrompt("ask");
+      return;
+    }
+    clearCompletedScan();
+    setReloadPrompt("none");
+  }, [url, attempt]);
+
+  useEffect(() => {
+    if (reloadPrompt !== "none") return;
     setState({ status: "scanning", log: [] });
     return streamScan(url, mode, (event) => {
       setState((s) => {
@@ -66,16 +100,43 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
         }
       });
     });
-  }, [url, mode, attempt]);
+  }, [url, mode, attempt, reloadPrompt]);
+
+  // Once results are shown, mark this scan complete and warn before reloading the tab.
+  useEffect(() => {
+    if (state.status !== "done") return;
+    try {
+      sessionStorage.setItem(COMPLETED_SCAN_KEY, url);
+    } catch {
+      /* ignore storage errors */
+    }
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [state.status, url]);
 
   const fonts = state.report?.fonts ?? state.fonts ?? EMPTY_FONTS;
   const families = useFontFaces(fonts);
+
+  const leaveToHome = () => {
+    clearCompletedScan();
+    router.push("/");
+  };
+
+  const stayAndRescan = () => {
+    clearCompletedScan();
+    setReloadPrompt("none");
+  };
 
   return (
     <>
       <Nav>
         <Link
           href="/"
+          onClick={clearCompletedScan}
           className="shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white sm:px-4 sm:py-2"
         >
           New scan
@@ -83,6 +144,40 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
       </Nav>
       <Scanning host={host} state={state} families={families} onRetry={() => setAttempt((a) => a + 1)} />
       {state.status === "done" && state.report && <Results report={state.report} families={families} />}
+      {reloadPrompt === "ask" && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 px-5 backdrop-blur-sm">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="reload-alert-title"
+            aria-describedby="reload-alert-desc"
+            className="w-full max-w-md rounded-2xl border border-white/20 bg-neutral-950 p-6 text-white shadow-2xl sm:p-8"
+          >
+            <h2 id="reload-alert-title" className="text-2xl font-bold tracking-tight">
+              Leave result page?
+            </h2>
+            <p id="reload-alert-desc" className="mt-3 text-sm leading-relaxed text-white/70 sm:text-base">
+              You reloaded the results page for <span className="font-medium text-white">{host}</span>. Do you want to go back to the home page, or stay and scan again?
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={leaveToHome}
+                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black hover:bg-white/90"
+              >
+                Go back to home page
+              </button>
+              <button
+                type="button"
+                onClick={stayAndRescan}
+                className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10"
+              >
+                Stay &amp; scan again
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
