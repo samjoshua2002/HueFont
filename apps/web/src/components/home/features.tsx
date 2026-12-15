@@ -54,9 +54,9 @@ export function Features() {
           </p>
         </div>
 
-        <div className="feature-grid mt-16 grid gap-px overflow-hidden rounded-3xl border border-black bg-black md:grid-cols-6">
+        <div className="feature-grid mt-16 grid gap-5 md:grid-cols-6">
           {/* Fonts */}
-          <article className="feature flex min-h-[26rem] flex-col justify-between bg-white p-8 md:col-span-4">
+          <article className="feature flex min-h-[26rem] flex-col justify-between rounded-3xl border border-black bg-white p-8 md:col-span-4">
             <div className="flex items-start justify-between gap-6">
               <div>
                 <h3 className="text-2xl font-semibold">Fonts</h3>
@@ -74,7 +74,7 @@ export function Features() {
           </article>
 
           {/* Type scale */}
-          <article className="feature flex min-h-[26rem] flex-col justify-between bg-white p-8 md:col-span-2">
+          <article className="feature flex min-h-[26rem] flex-col justify-between rounded-3xl border border-black bg-white p-8 md:col-span-2">
             <div>
               <h3 className="text-2xl font-semibold">Type scale</h3>
               <p className="mt-2 text-graphite">Size, weight, line height and tracking for every heading, body text, link and button.</p>
@@ -96,7 +96,7 @@ export function Features() {
           </article>
 
           {/* Colour */}
-          <article className="feature flex min-h-[24rem] flex-col justify-between bg-black p-8 text-white md:col-span-3">
+          <article className="feature flex min-h-[24rem] flex-col justify-between rounded-3xl border border-black bg-black p-8 text-white md:col-span-3">
             <div>
               <h3 className="text-2xl font-semibold">Colour</h3>
               <p className="mt-2 max-w-[40ch] text-white/60">
@@ -111,7 +111,7 @@ export function Features() {
           </article>
 
           {/* Assets */}
-          <article className="feature flex min-h-[24rem] flex-col justify-between bg-white p-8 md:col-span-3">
+          <article className="feature flex min-h-[24rem] flex-col justify-between rounded-3xl border border-black bg-white p-8 md:col-span-3">
             <div>
               <h3 className="text-2xl font-semibold">Assets</h3>
               <p className="mt-2 max-w-[40ch] text-graphite">Logos, inline SVGs, favicons, social images and photos. Pick what you need or take the whole kit as a ZIP.</p>
