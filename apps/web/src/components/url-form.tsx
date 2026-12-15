@@ -34,8 +34,8 @@ export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" 
       className="w-full"
     >
       <div
-        className={`flex flex-col gap-2 rounded-[1.4rem] p-2 sm:flex-row sm:items-center ${
-          dark ? "bg-white text-black shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_30px_80px_-20px_rgba(255,255,255,0.25)]" : "border border-black bg-white"
+        className={`flex flex-col gap-2 rounded-2xl p-1.5 sm:flex-row sm:items-center ${
+          dark ? "bg-white text-black shadow-[0_20px_60px_-20px_rgba(255,255,255,0.16)]" : "border border-black bg-white"
         }`}
       >
         <label htmlFor={inputId} className="flex min-w-0 flex-1 items-center gap-3 px-3">
@@ -58,14 +58,14 @@ export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" 
             aria-invalid={!!error}
             aria-describedby={error ? errorId : undefined}
             suppressHydrationWarning
-            className="semi-condensed h-12 w-full min-w-0 bg-transparent text-xl font-medium outline-none placeholder:font-normal placeholder:text-ash focus-visible:outline-none"
+            className="semi-condensed h-11 w-full min-w-0 bg-transparent text-base font-medium outline-none placeholder:font-normal placeholder:text-ash focus-visible:outline-none sm:text-lg"
           />
         </label>
 
 
         <button
           type="submit"
-          className="group semi-condensed inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[1rem] bg-black px-5 text-lg font-semibold text-white sm:px-7"
+          className="group semi-condensed inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-black px-5 text-base font-semibold text-white sm:px-6"
         >
           Inspect
           <ArrowUpRight size={18} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
