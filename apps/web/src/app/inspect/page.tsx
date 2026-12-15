@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Inspector } from "@/components/inspector";
 import { hostOf } from "@/lib/api";
 
-type Props = { searchParams: Promise<{ url?: string; mode?: string }> };
+type Props = { searchParams: Promise<{ url?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { url } = await searchParams;
@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function InspectPage({ searchParams }: Props) {
-  const { url, mode } = await searchParams;
+  const { url } = await searchParams;
   if (!url) redirect("/");
-  return <Inspector key={`${url}|${mode}`} url={url} mode={mode === "quick" ? "quick" : "full"} />;
+  return <Inspector key={url} url={url} mode="full" />;
 }

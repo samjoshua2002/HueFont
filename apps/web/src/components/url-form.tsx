@@ -10,7 +10,6 @@ const EXAMPLES = ["stripe.com", "linear.app", "apple.com", "notion.so"];
 export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" | "dark"; autoFocus?: boolean }) {
   const router = useRouter();
   const [url, setUrl] = useState("");
-  const [mode, setMode] = useState<"full" | "quick">("full");
   const [error, setError] = useState<string | null>(null);
   const inputId = useId();
   const errorId = useId();
@@ -21,7 +20,7 @@ export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" 
     if (!v) return setError("Enter a website address, like stripe.com.");
     if (!/^(https?:\/\/)?[^\s/]+\.[^\s]{2,}/i.test(v)) return setError(`“${v}” doesn't look like a website address. Try something like stripe.com.`);
     setError(null);
-    router.push(`/inspect?${new URLSearchParams({ url: v, mode })}`);
+    router.push(`/inspect?${new URLSearchParams({ url: v })}`);
   };
 
   return (
@@ -78,28 +77,7 @@ export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" 
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <fieldset className={`flex w-fit items-center gap-0.5 rounded-full p-1 ${dark ? "bg-white/10" : "bg-booth"}`}>
-            <legend className="sr-only">Scan type</legend>
-            {(
-              [
-                ["full", "Full render", "Opens the site in a real browser. Most accurate, about 10 seconds."],
-                ["quick", "Quick read", "Reads the HTML and CSS only. About 1 second, misses JavaScript-loaded styles."],
-              ] as const
-            ).map(([value, label, hint]) => (
-              <label
-                key={value}
-                title={hint}
-                className={`cursor-pointer rounded-full px-3.5 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-black ${
-                  mode === value ? (dark ? "bg-white text-black" : "bg-black text-white") : dark ? "text-white/60 hover:text-white" : "text-graphite hover:text-black"
-                }`}
-              >
-                <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="sr-only" />
-                {label}
-              </label>
-            ))}
-          </fieldset>
-      <p className={`text-sm ${dark ? "text-white/60" : "text-graphite"}`}>
+      <p className={`mt-4 text-sm ${dark ? "text-white/60" : "text-graphite"}`}>
         Try{" "}
         {EXAMPLES.map((ex, i) => (
           <span key={ex}>
@@ -117,7 +95,6 @@ export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" 
           </span>
         ))}
       </p>
-      </div>
     </form>
   );
 }
