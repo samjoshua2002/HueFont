@@ -78,7 +78,7 @@ export function ColorsSection({ colors, imagePalette }: { colors: ColorReport[];
         <>
           <PaletteRibbon colors={colors} className="mb-8" />
 
-          <ul className="grid grid-cols-2 gap-px border border-ink bg-ink sm:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-px border border-ink bg-ink min-[440px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
             {shown.map((c) => {
               const primary = formatColor(c, colorFormat);
               const [cy, m, y, k] = toCmyk(c.rgb);
@@ -157,7 +157,7 @@ export function ColorsSection({ colors, imagePalette }: { colors: ColorReport[];
 
           <div className="mt-10 border border-ink bg-sheet">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink px-4 py-3">
-              <div role="tablist" aria-label="Export format" className="flex gap-1">
+              <div role="tablist" aria-label="Export format" className="flex flex-wrap gap-1">
                 {EXPORTS.map(([key, label]) => (
                   <button
                     key={key}

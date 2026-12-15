@@ -32,12 +32,12 @@ export function Hero() {
       <SideRays intensity={0.8} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
 
-      <div className="relative mx-auto grid w-full max-w-[1400px] gap-12 px-5 pb-16 pt-28 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-24">
-        <div>
-          <h1 className="hero-title display text-[clamp(2.6rem,5.8vw,96px)] leading-[0.98]">
+      <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-12 px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-24">
+        <div className="min-w-0">
+          <h1 className="hero-title display text-[clamp(2.35rem,5.8vw,96px)] leading-[0.98]">
             Every font and colour on any website.
           </h1>
-          <p className="hero-sub mt-6 max-w-[44ch] text-[17px] leading-relaxed text-white/65 sm:text-[20px]">
+          <p className="hero-sub mt-6 max-w-[44ch] text-[16px] leading-relaxed text-white/65 sm:text-[20px]">
             HueFont opens a site in a real browser and measures what's actually on screen: typefaces, type scale, palette and logos.
           </p>
           <div className="hero-form mt-8 max-w-[40rem]">

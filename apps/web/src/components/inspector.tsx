@@ -76,7 +76,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
       <Nav>
         <Link
           href="/"
-          className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white"
+          className="shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white sm:px-4 sm:py-2"
         >
           New scan
         </Link>
@@ -144,18 +144,18 @@ function Scanning({
   return (
     <main ref={root} className="relative isolate overflow-hidden bg-black text-white">
       <SideRays intensity={0.75} />
-      <div className="relative mx-auto grid max-w-[1600px] gap-x-16 gap-y-12 px-6 pb-24 pt-28 sm:px-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-20 lg:pt-36 xl:px-28">
+      <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 gap-x-16 gap-y-10 px-5 pb-20 pt-24 sm:px-10 sm:gap-y-12 sm:pb-24 sm:pt-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-20 lg:pt-36 xl:px-28">
         <ScanPreview
           image={state.preview}
           host={host}
           scanning={working}
           developed={!!colors && colors.length > 0}
           tone="dark"
-          className="scan-frame lg:sticky lg:top-28 lg:self-start"
+          className="scan-frame min-w-0 lg:sticky lg:top-28 lg:self-start"
         />
 
         <div aria-live="polite" className="min-w-0">
-          <h1 className="scan-host display break-words text-[clamp(2.8rem,5.6vw,5.4rem)]">{host}</h1>
+          <h1 className="scan-host display break-words text-[clamp(2.1rem,5.6vw,5.4rem)]">{host}</h1>
 
           <div className="mt-5">
             <p className={`flex items-center gap-3 ${failed ? "text-white" : "text-white/70"}`}>

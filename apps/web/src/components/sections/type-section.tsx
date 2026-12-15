@@ -38,7 +38,7 @@ export function TypeSection({ styles, families }: { styles: TypeStyle[]; familie
             const shown = Math.min(px, 72);
             const sample = (t.sample && t.sample.length > 3 ? t.sample : SAMPLE[t.role]) ?? (t.role.startsWith("h") ? "Design is how it works" : SAMPLE.body);
             return (
-              <li key={`${t.role}-${i}`} className="grid gap-x-8 gap-y-3 border-b border-rule py-6 md:grid-cols-[9rem_minmax(0,1fr)_15rem]">
+              <li key={`${t.role}-${i}`} className="grid grid-cols-1 gap-x-8 gap-y-3 border-b border-rule py-6 md:grid-cols-[9rem_minmax(0,1fr)_15rem]">
                 <p className="text-sm">
                   {ROLE_LABEL[t.role] ?? t.role}
                   {t.count > 1 && <span className="numeric block text-graphite">{t.count} elements</span>}

@@ -30,7 +30,7 @@ export function FontsSection({ fonts, families }: { fonts: FontReport[]; familie
             const family = specimenFamily(families, font.name);
             const loaded = !!families[font.name];
             return (
-              <li key={font.name} className="grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
+              <li key={font.name} className="grid grid-cols-1 gap-6 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
                 <div className="min-w-0">
                   <p className="truncate text-[clamp(2.6rem,6vw,4.8rem)] leading-[1.05]" style={{ fontFamily: family }}>
                     {font.name}

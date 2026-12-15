@@ -101,44 +101,52 @@ export function ScanDemo() {
         gsap.set(".demo-line", { display: "none" });
         return;
       }
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: ".demo-pin",
-          start: "top top",
-          end: "+=2200",
-          scrub: 0.6,
-          pin: true,
+      const mm = gsap.matchMedia();
+      mm.add(
+        { desktop: "(min-width: 1024px)", mobile: "(max-width: 1023px)" },
+        (ctx) => {
+          const isDesktop = !!ctx.conditions?.desktop;
+          const tl = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: ".demo-pin",
+              start: isDesktop ? "top top" : "top 75%",
+              end: isDesktop ? "+=2200" : "bottom 65%",
+              scrub: 0.6,
+              pin: isDesktop,
+            },
+          });
+          tl.fromTo(".demo-line", { top: "0%" }, { top: "100%", duration: 1 }, 0)
+            .fromTo(".demo-color", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1 }, 0)
+            .from(".demo-font", { opacity: 0, y: 20, stagger: 0.08, duration: 0.15 }, 0.12)
+            .from(".demo-swatch", { scaleX: 0, transformOrigin: "left", stagger: 0.05, duration: 0.18 }, 0.42)
+            .from(".demo-asset", { opacity: 0, scale: 0.8, stagger: 0.04, duration: 0.12 }, 0.7)
+            .to(".demo-step-1", { opacity: 1, duration: 0.05 }, 0)
+            .to(".demo-step-2", { opacity: 1, duration: 0.05 }, 0.25)
+            .to(".demo-step-3", { opacity: 1, duration: 0.05 }, 0.8)
+            .to(".demo-progress", { scaleY: 1, duration: 1 }, 0);
+          // Each inspector box draws in as the scan line reaches it.
+          gsap.utils.toArray<HTMLElement>(".demo-anno").forEach((el) => {
+            tl.fromTo(
+              el,
+              { clipPath: "inset(50% 50% 50% 50%)", opacity: 0 },
+              { clipPath: "inset(-30px -10px -10px -10px)", opacity: 1, duration: 0.06, ease: "power2.out" },
+              Number(el.dataset.at) / 100,
+            );
+          });
         },
-      });
-      tl.fromTo(".demo-line", { top: "0%" }, { top: "100%", duration: 1 }, 0)
-        .fromTo(".demo-color", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1 }, 0)
-        .from(".demo-font", { opacity: 0, y: 20, stagger: 0.08, duration: 0.15 }, 0.12)
-        .from(".demo-swatch", { scaleX: 0, transformOrigin: "left", stagger: 0.05, duration: 0.18 }, 0.42)
-        .from(".demo-asset", { opacity: 0, scale: 0.8, stagger: 0.04, duration: 0.12 }, 0.7)
-        .to(".demo-step-1", { opacity: 1, duration: 0.05 }, 0)
-        .to(".demo-step-2", { opacity: 1, duration: 0.05 }, 0.25)
-        .to(".demo-step-3", { opacity: 1, duration: 0.05 }, 0.8)
-        .to(".demo-progress", { scaleY: 1, duration: 1 }, 0);
-      // Each inspector box draws in as the scan line reaches it.
-      gsap.utils.toArray<HTMLElement>(".demo-anno").forEach((el) => {
-        tl.fromTo(
-          el,
-          { clipPath: "inset(50% 50% 50% 50%)", opacity: 0 },
-          { clipPath: "inset(-30px -10px -10px -10px)", opacity: 1, duration: 0.06, ease: "power2.out" },
-          Number(el.dataset.at) / 100,
-        );
-      });
+      );
+      return () => mm.revert();
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="how" className="scroll-mt-16 bg-white">
-      <div className="demo-pin flex min-h-dvh flex-col justify-center px-5 py-24 sm:px-8 lg:px-12">
-        <div className="mx-auto grid w-full max-w-[1400px] gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-center">
-          <div>
-            <h2 className="display text-[clamp(2.6rem,5vw,4.8rem)]">How a scan works</h2>
+    <section ref={root} id="how" className="scroll-mt-16 overflow-x-clip bg-white">
+      <div className="demo-pin flex flex-col justify-center px-5 py-20 sm:px-8 sm:py-24 lg:min-h-dvh lg:px-12">
+        <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-center lg:gap-12">
+          <div className="min-w-0">
+            <h2 className="display text-[clamp(2.2rem,5vw,4.8rem)]">How a scan works</h2>
             <ol className="relative mt-10 space-y-8 pl-8">
               <span className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px bg-rule" aria-hidden />
               <span className="demo-progress absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top scale-y-0 bg-black" aria-hidden />
@@ -154,8 +162,8 @@ export function ScanDemo() {
             </ol>
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_13rem]">
-            <figure className="overflow-hidden rounded-2xl border border-black bg-white shadow-[0_40px_80px_-40px_rgba(0,0,0,0.45)]" aria-label="Demo: a coffee shop website being scanned">
+          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_13rem]">
+            <figure className="min-w-0 overflow-hidden rounded-2xl border border-black bg-white shadow-[0_40px_80px_-40px_rgba(0,0,0,0.45)]" aria-label="Demo: a coffee shop website being scanned">
               <figcaption className="flex items-center gap-2 border-b border-black px-4 py-2.5 text-xs">
                 <span className="flex gap-1.5" aria-hidden>
                   {[0, 1, 2].map((i) => (

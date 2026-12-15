@@ -37,11 +37,14 @@
     font-feature-settings: "kern", "liga", "tnum" 0;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
   body {
+    width: 100%;
     min-height: 100dvh;
     font-size: 1rem;
     line-height: 1.5;
+    overflow-x: clip;
   }
   ::selection {
     background: var(--color-ink);

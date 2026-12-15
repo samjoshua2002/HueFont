@@ -31,17 +31,17 @@ const FAQ: [string, string][] = [
 
 export function Faq() {
   return (
-    <section id="faq" className="scroll-mt-16 bg-white px-5 py-28 sm:px-8 lg:px-12 lg:py-32">
-      <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
-        <h2 className="display text-[clamp(2.6rem,5vw,4.8rem)]">Questions</h2>
-        <div className="border-t border-black">
+    <section id="faq" className="scroll-mt-16 overflow-hidden bg-white px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+        <h2 className="display min-w-0 text-[clamp(2.2rem,5vw,4.8rem)]">Questions</h2>
+        <div className="min-w-0 border-t border-black">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group border-b border-black">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-xl font-medium [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium sm:gap-6 sm:py-6 sm:text-xl [&::-webkit-details-marker]:hidden">
                 {q}
                 <Plus size={22} strokeWidth={1.5} aria-hidden className="shrink-0 transition-transform duration-300 group-open:rotate-45" />
               </summary>
-              <p className="max-w-[64ch] pb-7 text-lg text-graphite">{a}</p>
+              <p className="max-w-[64ch] pb-6 text-base text-graphite sm:pb-7 sm:text-lg">{a}</p>
             </details>
           ))}
         </div>

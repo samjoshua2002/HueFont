@@ -43,11 +43,11 @@ export function Nav({ children }: { children?: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           {children ?? (
             <Link
               href="/#inspect"
-              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors sm:px-4 sm:py-2 ${
                 scrolled ? "bg-black text-white" : "bg-white text-black"
               }`}
             >

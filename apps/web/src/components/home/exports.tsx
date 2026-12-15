@@ -53,24 +53,24 @@ export function Exports() {
   );
 
   return (
-    <section id="exports" className="scroll-mt-16 bg-black px-5 py-28 text-white sm:px-8 lg:px-12 lg:py-36">
-      <div className="mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
-        <div>
-          <h2 className="display text-[clamp(2.6rem,5.5vw,5.2rem)]">Paste it straight into your project.</h2>
-          <p className="mt-6 max-w-[44ch] text-lg text-white/65">
+    <section id="exports" className="scroll-mt-16 overflow-hidden bg-black px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12 lg:py-36">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 sm:gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+        <div className="min-w-0">
+          <h2 className="display text-[clamp(2.2rem,5.5vw,5.2rem)]">Paste it straight into your project.</h2>
+          <p className="mt-6 max-w-[44ch] text-base text-white/65 sm:text-lg">
             Palettes keep the site's own variable names when it has them. Every brand kit ZIP includes all of these files, plus logos and favicons
             in tidy folders.
           </p>
-          <ul className="mt-8 grid max-w-md grid-cols-2 gap-x-6 gap-y-2 text-white/80">
+          <ul className="mt-8 grid max-w-md grid-cols-1 gap-x-6 gap-y-2 text-white/80 sm:grid-cols-2">
             {["palette.css", "palette.tailwind.css", "palette.json", "typography.css", "fonts.json", "logos/, favicons/, svg/"].map((f) => (
-              <li key={f} className="border-b border-white/15 py-2 text-sm">
+              <li key={f} className="break-words border-b border-white/15 py-2 text-sm">
                 {f}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/[0.04]">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-white/20 bg-white/[0.04]">
           <div role="tablist" aria-label="Export format" className="flex flex-wrap gap-1 border-b border-white/15 p-2">
             {TABS.map((t) => (
               <button
