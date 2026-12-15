@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { handleHashLinkClick } from "@/lib/smooth-scroll";
 
 /**
  * The HueFont mark: four bars stepping from white to black, a swatch fan in greyscale.
@@ -29,7 +32,12 @@ export function Wordmark({ className = "", size = "text-[1.55rem]" }: { classNam
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" aria-label="HueFont home" className={`inline-flex items-center gap-2.5 ${className}`}>
+    <Link
+      href="/"
+      onClick={(e) => handleHashLinkClick(e, "/")}
+      aria-label="HueFont home"
+      className={`inline-flex items-center gap-2.5 ${className}`}
+    >
       <LogoMark />
       <Wordmark />
     </Link>

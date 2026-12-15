@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
+import { handleHashLinkClick } from "@/lib/smooth-scroll";
 
 const LINKS = [
   { href: "/#features", label: "Features" },
@@ -38,7 +39,12 @@ export function Nav({ children }: { children?: React.ReactNode }) {
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-7 text-[0.95rem] md:flex">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="opacity-80 transition-opacity hover:opacity-100">
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={(e) => handleHashLinkClick(e, l.href)}
+              className="opacity-80 transition-opacity hover:opacity-100"
+            >
               {l.label}
             </Link>
           ))}

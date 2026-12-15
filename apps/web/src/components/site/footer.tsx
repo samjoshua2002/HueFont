@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/brand/logo";
 import { SideRays } from "@/components/fx/side-rays";
 import { UrlForm } from "@/components/url-form";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { handleHashLinkClick } from "@/lib/smooth-scroll";
 
 /** Closing call to action and footer. The giant wordmark shifts weight across its halves as it scrolls in. */
 export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
@@ -48,10 +49,10 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
           <span>Fonts and colours from any website.</span>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-6">
-          <Link href="/#features" className="hover:text-white">
+          <Link href="/#features" onClick={(e) => handleHashLinkClick(e, "/#features")} className="hover:text-white">
             Features
           </Link>
-          <Link href="/#faq" className="hover:text-white">
+          <Link href="/#faq" onClick={(e) => handleHashLinkClick(e, "/#faq")} className="hover:text-white">
             FAQ
           </Link>
           <Link href="/privacy" className="hover:text-white">
@@ -60,9 +61,6 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
           <Link href="/terms" className="hover:text-white">
             Terms
           </Link>
-          <a href="https://github.com/samjoshua2002/HueFont" className="hover:text-white">
-            GitHub
-          </a>
         </nav>
       </div>
 
