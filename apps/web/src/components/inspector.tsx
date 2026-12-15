@@ -126,7 +126,7 @@ function Scanning({
     () => {
       if (prefersReducedMotion()) return;
       const split = SplitText.create(".scan-host", { type: "chars", charsClass: "hero-char" });
-      gsap.from(split.chars, { "--wght": 300, opacity: 0, yPercent: 40, duration: 1.2, ease: "expo.out", stagger: 0.03 });
+      gsap.from(split.chars, { "--wght": 200, opacity: 0, yPercent: 40, duration: 1.2, ease: "expo.out", stagger: 0.03 });
       gsap.from(".scan-frame", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", delay: 0.15 });
       return () => split.revert();
     },

@@ -36,8 +36,8 @@ export function Features() {
       // The specimen breathes along the weight axis while it's on screen.
       gsap.fromTo(
         ".breathe",
-        { "--wght": 300 },
-        { "--wght": 700, duration: 2.6, ease: "sine.inOut", repeat: -1, yoyo: true, scrollTrigger: { trigger: ".breathe", toggleActions: "play pause resume pause" } },
+        { "--wght": 200 },
+        { "--wght": 800, duration: 2.6, ease: "sine.inOut", repeat: -1, yoyo: true, scrollTrigger: { trigger: ".breathe", toggleActions: "play pause resume pause" } },
       );
     },
     { scope: root },
@@ -68,7 +68,7 @@ export function Features() {
                 self-hosted, system
               </p>
             </div>
-            <p className="breathe var-type overflow-hidden whitespace-nowrap text-[clamp(5rem,13vw,11rem)] leading-[0.9]" style={{ "--wght": 700 } as React.CSSProperties}>
+            <p className="breathe var-type overflow-hidden whitespace-nowrap text-[clamp(5rem,13vw,11rem)] leading-[0.9]" style={{ "--wght": 800 } as React.CSSProperties}>
               Aa Gg Rr
             </p>
           </article>

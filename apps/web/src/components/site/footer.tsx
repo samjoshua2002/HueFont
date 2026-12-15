@@ -16,13 +16,13 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       if (prefersReducedMotion()) return;
       gsap.fromTo(
         ".footer-hue",
-        { "--wght": 300 },
-        { "--wght": 700, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+        { "--wght": 200 },
+        { "--wght": 800, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
       );
       gsap.fromTo(
         ".footer-font",
-        { "--wght": 700 },
-        { "--wght": 300, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+        { "--wght": 800 },
+        { "--wght": 200, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
       );
     },
     { scope: root },
@@ -61,10 +61,10 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       </div>
 
       <p className="footer-word relative select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center leading-[0.78] text-white" aria-hidden>
-        <span className="footer-hue var-type inline-block text-[21vw]" style={{ "--wght": 700 } as React.CSSProperties}>
+        <span className="footer-hue var-type inline-block text-[21vw]" style={{ "--wght": 800 } as React.CSSProperties}>
           Hue
         </span>
-        <span className="footer-font var-type inline-block text-[21vw]" style={{ "--wght": 300 } as React.CSSProperties}>
+        <span className="footer-font var-type inline-block text-[21vw]" style={{ "--wght": 200 } as React.CSSProperties}>
           Font
         </span>
       </p>
