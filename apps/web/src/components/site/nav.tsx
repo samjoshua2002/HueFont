@@ -12,7 +12,7 @@ const LINKS = [
 ];
 
 /**
- * Fixed navigation: transparent with mix-blend-mode: difference at the top,
+ * Fixed navigation: transparent with white text at the top over dark heroes,
  * then fills with a solid white background once the page is scrolled.
  */
 export function Nav({ children }: { children?: React.ReactNode }) {
@@ -31,7 +31,7 @@ export function Nav({ children }: { children?: React.ReactNode }) {
       className={`group fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
         scrolled
           ? "pointer-events-auto border-b border-black/10 bg-white text-black"
-          : "pointer-events-none border-b border-transparent bg-transparent text-white mix-blend-difference"
+          : "pointer-events-none border-b border-transparent bg-transparent text-white"
       }`}
     >
       <div className="pointer-events-auto flex items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">

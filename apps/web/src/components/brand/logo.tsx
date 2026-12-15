@@ -6,7 +6,7 @@ import Link from "next/link";
  */
 export function LogoMark({ size = 28, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={`isolate ${className}`}>
       <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8" fill="currentColor" />
       <g style={{ mixBlendMode: "difference" }}>
         <rect x="6" y="6" width="4" height="20" rx="1" fill="#fff" />
