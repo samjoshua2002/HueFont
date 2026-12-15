@@ -102,7 +102,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
     });
   }, [url, mode, attempt, reloadPrompt]);
 
-  // Once results are shown, mark this scan complete and warn before reloading the tab.
+  // Once results are shown, mark this scan complete so a page reload shows the leave confirmation modal.
   useEffect(() => {
     if (state.status !== "done") return;
     try {
@@ -110,12 +110,6 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
     } catch {
       /* ignore storage errors */
     }
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [state.status, url]);
 
   const fonts = state.report?.fonts ?? state.fonts ?? EMPTY_FONTS;
