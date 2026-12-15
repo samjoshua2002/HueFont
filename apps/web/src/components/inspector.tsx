@@ -144,7 +144,7 @@ function Scanning({
   return (
     <main ref={root} className="relative isolate overflow-hidden bg-black text-white">
       <SideRays intensity={0.75} />
-      <div className="relative mx-auto grid max-w-[1500px] gap-x-16 gap-y-12 px-5 pb-24 pt-28 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-12 lg:pt-36">
+      <div className="relative mx-auto grid max-w-[1600px] gap-x-16 gap-y-12 px-6 pb-24 pt-28 sm:px-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-20 lg:pt-36 xl:px-28">
         <ScanPreview
           image={state.preview}
           host={host}
@@ -308,7 +308,7 @@ function Results({
   return (
     <div ref={root} id="report">
       <main className="bg-white">
-        <div className="mx-auto max-w-[1500px] px-5 py-16 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-[1600px] px-6 py-20 sm:px-10 lg:px-20 lg:py-28 xl:px-28">
           <div className="min-w-0 space-y-24">
             <div className="result-section">
               <FontsSection fonts={report.fonts} families={families} />
