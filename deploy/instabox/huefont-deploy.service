@@ -1,0 +1,11 @@
+[Unit]
+Description=Deploy or heal the HueFont API container
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=user
+ExecStart=/usr/local/bin/huefont-deploy.sh
+TimeoutStartSec=20min
