@@ -32,7 +32,7 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
     <footer ref={root} className="relative isolate overflow-hidden bg-black text-white">
       {showCta && (
         <>
-          <SideRays intensity={0.7} />
+          <SideRays intensity={0.85} />
           <div className="relative mx-auto max-w-[1400px] px-5 pb-14 pt-20 sm:px-8 sm:pb-16 sm:pt-28 lg:px-12 lg:pt-32">
             <h2 className="display max-w-[14ch] text-[clamp(2.2rem,6.5vw,6.4rem)]">See what your favourite site is made of.</h2>
             <div className="mt-8 max-w-[44rem] sm:mt-10">
@@ -53,6 +53,12 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
           </Link>
           <Link href="/#faq" className="hover:text-white">
             FAQ
+          </Link>
+          <Link href="/privacy" className="hover:text-white">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-white">
+            Terms
           </Link>
           <a href="https://github.com/samjoshua2002/HueFont" className="hover:text-white">
             GitHub

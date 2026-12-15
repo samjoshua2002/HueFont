@@ -29,7 +29,7 @@ export function Hero() {
 
   return (
     <section ref={root} id="inspect" className="relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white">
-      <SideRays intensity={0.8} />
+      <SideRays intensity={0.95} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
 
       <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-12 px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-24">

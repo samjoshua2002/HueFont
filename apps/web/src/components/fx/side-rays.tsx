@@ -9,7 +9,11 @@ void main() { gl_Position = vec4(position, 0.0, 1.0); }
 
 // Light beams entering from both upper sides. White on black, with a little film grain.
 const FRAGMENT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
@@ -18,8 +22,9 @@ uniform float uIntensity;
 float ray(vec2 src, vec2 dir, vec2 coord, float a, float b, float speed) {
   vec2 toCoord = coord - src;
   float cosAngle = dot(normalize(toCoord), dir);
-  float beams = (0.45 + 0.15 * sin(cosAngle * a + uTime * speed)) + (0.3 + 0.2 * cos(-cosAngle * b + uTime * speed));
-  float falloff = clamp((uRes.x - length(toCoord)) / uRes.x, 0.35, 1.0);
+  float beams = (0.45 + 0.16 * sin(cosAngle * a + uTime * speed)) + (0.3 + 0.2 * cos(-cosAngle * b + uTime * speed));
+  float span = max(uRes.x, uRes.y);
+  float falloff = clamp((span - length(toCoord)) / span, 0.38, 1.0);
   return clamp(beams, 0.0, 1.0) * falloff;
 }
 
@@ -27,24 +32,27 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 
 void main() {
   vec2 coord = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  vec2 tilt = (uMouse - 0.5) * vec2(0.25, 0.18);
+  vec2 tilt = (uMouse - 0.5) * vec2(0.28, 0.2);
+  float span = max(uRes.x, uRes.y);
+  vec2 swayL = vec2(sin(uTime * 0.45), cos(uTime * 0.35)) * 0.06;
+  vec2 swayR = vec2(cos(uTime * 0.4), sin(uTime * 0.32)) * 0.06;
 
-  vec2 srcL = vec2(-0.08 * uRes.x, -0.25 * uRes.y);
-  vec2 dirL = normalize(vec2(1.0, 0.62) + tilt);
-  vec2 srcR = vec2(1.08 * uRes.x, -0.3 * uRes.y);
-  vec2 dirR = normalize(vec2(-1.0, 0.7) + tilt);
+  vec2 srcL = vec2(-0.08 * uRes.x, -0.22 * uRes.y);
+  vec2 dirL = normalize(vec2(uRes.x * 0.9, uRes.y * 0.65) / span + tilt + swayL);
+  vec2 srcR = vec2(1.08 * uRes.x, -0.26 * uRes.y);
+  vec2 dirR = normalize(vec2(-uRes.x * 0.9, uRes.y * 0.72) / span + tilt + swayR);
 
-  float l = ray(srcL, dirL, coord, 36.2214, 21.11349, 0.55);
-  float r = ray(srcR, dirR, coord, 22.3991, 18.0234, 0.42);
+  float l = ray(srcL, dirL, coord, 36.2214, 21.11349, 0.85);
+  float r = ray(srcR, dirR, coord, 22.3991, 18.0234, 0.65);
 
   // Keep only the brightest parts of each fan so they read as separate beams.
-  float beamsL = pow(smoothstep(0.2, 0.95, l), 1.7);
-  float beamsR = pow(smoothstep(0.25, 0.95, r), 1.9);
-  float v = beamsL * 0.75 + beamsR * 0.45;
+  float beamsL = pow(smoothstep(0.2, 0.95, l), 1.65);
+  float beamsR = pow(smoothstep(0.24, 0.95, r), 1.85);
+  float v = beamsL * 0.8 + beamsR * 0.5;
 
-  float y = coord.y / uRes.y;
+  float y = coord.y / max(uRes.y, 1.0);
   // (smoothstep with reversed edges is undefined in GLSL, so invert explicitly.)
-  v *= (1.0 - smoothstep(0.0, 1.0, y)) * 0.9;
+  v *= (1.0 - smoothstep(0.0, 1.0, y)) * 0.92;
 
   v += (hash(coord + uTime) - 0.5) * 0.035;
   gl_FragColor = vec4(vec3(v * uIntensity), 1.0);
