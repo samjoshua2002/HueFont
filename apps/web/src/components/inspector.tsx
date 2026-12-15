@@ -17,8 +17,7 @@ import { CtaFooter } from "./site/footer";
 import { Nav } from "./site/nav";
 
 interface ScanState {
-  /** "ready": finished, held on screen briefly so the measurements can be seen. */
-  status: "scanning" | "ready" | "done" | "error";
+  status: "scanning" | "done" | "error";
   annotations?: Annotation[];
   elementCount?: number;
   log: { stage: ScanStage; message: string }[];
@@ -57,7 +56,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
           case "done":
             return {
               ...s,
-              status: event.report.mode === "full" && !prefersReducedMotion() ? "ready" : "done",
+              status: "done",
               annotations: s.annotations ?? event.report.annotations,
               report: event.report,
               preview: s.preview ?? (event.report.screenshot ? { src: event.report.screenshot, width: 720, height: 0 } : undefined),
@@ -68,13 +67,6 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
       });
     });
   }, [url, mode, attempt]);
-
-  // Hold the finished scan for a beat, then open the report.
-  useEffect(() => {
-    if (state.status !== "ready") return;
-    const t = setTimeout(() => setState((s) => (s.status === "ready" ? { ...s, status: "done" } : s)), 2600);
-    return () => clearTimeout(t);
-  }, [state.status]);
 
   const fonts = state.report?.fonts ?? state.fonts ?? EMPTY_FONTS;
   const families = useFontFaces(fonts);
@@ -89,19 +81,8 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
           New scan
         </Link>
       </Nav>
-      {state.status === "done" && state.report ? (
-        <Results report={state.report} families={families} />
-      ) : (
-        <Scanning
-          host={host}
-          mode={mode}
-          url={url}
-          state={state}
-          families={families}
-          onRetry={() => setAttempt((a) => a + 1)}
-          onOpen={() => setState((s) => ({ ...s, status: "done" }))}
-        />
-      )}
+      <Scanning host={host} state={state} families={families} onRetry={() => setAttempt((a) => a + 1)} />
+      {state.status === "done" && state.report && <Results report={state.report} families={families} />}
     </>
   );
 }
@@ -110,25 +91,22 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
 
 function Scanning({
   host,
-  url,
-  mode,
   state,
   families,
   onRetry,
-  onOpen,
 }: {
   host: string;
-  url: string;
-  mode: ScanMode;
   state: ScanState;
   families: Record<string, string>;
   onRetry: () => void;
-  onOpen: () => void;
 }) {
   const root = useRef<HTMLElement>(null);
   const failed = state.status === "error";
-  const ready = state.status === "ready";
-  const current = state.log.at(-1);
+  const report = state.status === "done" ? state.report : undefined;
+  const done = !!report;
+  const current = done ? undefined : state.log.at(-1);
+  const fonts = report?.fonts ?? state.fonts;
+  const colors = report?.colors ?? state.colors;
 
   useGSAP(
     () => {
@@ -155,7 +133,7 @@ function Scanning({
       if (prefersReducedMotion() || !state.fonts?.length) return;
       gsap.from(".found-font", { yPercent: 100, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 });
     },
-    { scope: root, dependencies: [state.fonts] },
+    { scope: root, dependencies: [state.fonts?.length ?? 0] },
   );
 
   return (
@@ -165,15 +143,15 @@ function Scanning({
         <ScanPreview
           image={state.preview}
           host={host}
-          scanning={!failed && !ready}
-          developed={!!state.colors && state.colors.length > 0}
+          scanning={!failed && !done}
+          developed={!!colors && colors.length > 0}
           annotations={state.annotations}
           tone="dark"
           className="scan-frame lg:sticky lg:top-28 lg:self-start"
         />
 
         <div aria-live="polite" className="min-w-0">
-          <p className="text-sm text-white/50">{mode === "full" ? "Full render" : "Quick read"}</p>
+          <p className="text-sm text-white/50">{report ? `Scanned in ${(report.durationMs / 1000).toFixed(1)} s` : "Scanning"}</p>
           <h1 className="scan-host display mt-2 break-words text-[clamp(3rem,6.5vw,6.2rem)]">{host}</h1>
 
           {failed ? (
@@ -184,11 +162,6 @@ function Scanning({
                 <button type="button" onClick={onRetry} className="rounded-full bg-white px-5 py-3 font-medium text-black">
                   Try again
                 </button>
-                {mode === "full" && (
-                  <Link href={`/inspect?${new URLSearchParams({ url, mode: "quick" })}`} className="rounded-full border border-white/40 px-5 py-3 hover:bg-white/10">
-                    Try a quick read
-                  </Link>
-                )}
                 <Link href="/" className="px-3 py-3 underline underline-offset-4 opacity-80 hover:opacity-100">
                   Scan a different site
                 </Link>
@@ -197,7 +170,9 @@ function Scanning({
           ) : (
             <>
               <ol className="mt-10 space-y-px overflow-hidden rounded-2xl border border-white/15">
-                {state.log.length === 0 && <li className="bg-white/[0.04] px-5 py-3.5 text-white/60">Connecting to the HueFont server</li>}
+                {state.log.length === 0 && (
+                  <li className="bg-white/[0.04] px-5 py-3.5 text-white/60">{done ? "Loaded from a scan in the last hour" : "Connecting to the HueFont server"}</li>
+                )}
                 {state.log.map((entry, i) => {
                   const isCurrent = entry === current;
                   return (
@@ -218,27 +193,20 @@ function Scanning({
 
               <Counters
                 stats={[
-                  { label: "Elements measured", value: state.elementCount },
-                  { label: "Fonts", value: state.fonts?.length },
-                  { label: "Colours", value: state.colors?.length },
-                  { label: "Assets", value: state.assetCount },
+                  { label: "Elements measured", value: state.elementCount ?? report?.elementCount },
+                  { label: "Fonts", value: fonts?.length },
+                  { label: "Colours", value: colors?.length },
+                  { label: "Assets", value: report?.assets.length ?? state.assetCount },
                 ]}
               />
 
-              {ready && (
-                <div className="mt-8 flex items-center justify-between gap-4 rounded-2xl bg-white p-4 pl-5 text-black">
-                  <span className="font-medium">Report ready</span>
-                  <button type="button" onClick={onOpen} className="rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white">
-                    Open report
-                  </button>
-                </div>
-              )}
+              {report && <ReportActions report={report} />}
 
-              {state.fonts && state.fonts.length > 0 && (
+              {fonts && fonts.length > 0 && (
                 <div className="mt-12">
                   <h2 className="mb-3 text-sm text-white/50">Fonts found</h2>
                   <ul className="space-y-1">
-                    {state.fonts.slice(0, 4).map((f) => (
+                    {fonts.slice(0, 4).map((f) => (
                       <li key={f.name} className="overflow-hidden">
                         <span className="found-font block truncate text-[2.6rem] leading-tight" style={{ fontFamily: specimenFamily(families, f.name) }}>
                           {f.name}
@@ -249,10 +217,10 @@ function Scanning({
                 </div>
               )}
 
-              {state.colors && state.colors.length > 0 && (
+              {colors && colors.length > 0 && (
                 <div className="mt-10">
                   <h2 className="mb-3 text-sm text-white/50">Palette found</h2>
-                  <PaletteRibbon colors={state.colors} animate className="rounded-xl border-white/20" />
+                  <PaletteRibbon colors={colors} animate className="rounded-xl border-white/20" />
                 </div>
               )}
 
@@ -274,25 +242,48 @@ function Results({
   families: Record<string, string>;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const host = hostOf(report.finalUrl);
-  const zipName = host.replace(/[^a-z0-9.-]+/gi, "-");
-  const [kitBusy, setKitBusy] = useState(false);
-  const [kitMessage, setKitMessage] = useState<string | null>(null);
-  const seconds = (report.durationMs / 1000).toFixed(1);
+  const zipName = hostOf(report.finalUrl).replace(/[^a-z0-9.-]+/gi, "-");
 
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      const split = SplitText.create(".result-host", { type: "chars", charsClass: "hero-char" });
-      gsap.from(split.chars, { "--wdth": 125, "--wght": 200, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.025 });
-      gsap.from(".result-meta", { y: 16, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.2 });
       gsap.utils.toArray<HTMLElement>(".result-section").forEach((el) => {
         gsap.from(el, { y: 60, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } });
       });
-      return () => split.revert();
     },
     { scope: root },
   );
+
+  return (
+    <div ref={root} id="report">
+      <main className="bg-booth">
+        <div className="mx-auto max-w-[1500px] px-5 py-16 sm:px-8 lg:px-12">
+          <div className="min-w-0 space-y-24">
+            <div className="result-section">
+              <FontsSection fonts={report.fonts} families={families} />
+            </div>
+            <div className="result-section">
+              <TypeSection styles={report.typography} families={families} />
+            </div>
+            <div className="result-section">
+              <ColorsSection colors={report.colors} imagePalette={report.imagePalette} />
+            </div>
+            <div className="result-section">
+              <AssetsSection assets={report.assets} zipName={zipName} />
+            </div>
+          </div>
+        </div>
+      </main>
+      <CtaFooter showCta={false} />
+    </div>
+  );
+}
+
+/** Shown on the scan screen once the scan is done: brand kit download, links and any warnings. */
+function ReportActions({ report }: { report: ScanReport }) {
+  const zipName = hostOf(report.finalUrl).replace(/[^a-z0-9.-]+/gi, "-");
+  const [kitBusy, setKitBusy] = useState(false);
+  const [kitMessage, setKitMessage] = useState<string | null>(null);
 
   const downloadKit = async () => {
     setKitBusy(true);
@@ -314,70 +305,35 @@ function Results({
   };
 
   return (
-    <div ref={root}>
-      <header className="relative isolate overflow-hidden bg-black text-white">
-        <SideRays intensity={0.55} />
-        <div className="relative mx-auto max-w-[1500px] px-5 pb-14 pt-32 sm:px-8 lg:px-12">
-          <p className="result-meta text-sm text-white/50">
-            {report.mode === "full" ? "Full render" : "Quick read"} in {seconds} s
-          </p>
-          <h1 className="result-host display mt-2 break-words text-[clamp(3.4rem,9vw,9rem)]">{host}</h1>
-          {report.title && <p className="result-meta mt-5 max-w-[70ch] text-lg text-white/65">{report.title}</p>}
-
-          <div className="result-meta mt-8 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={downloadKit}
-              disabled={kitBusy}
-              className="semi-condensed rounded-full bg-white px-6 py-3 text-base font-semibold text-black disabled:opacity-60"
-            >
-              {kitBusy ? "Preparing brand kit…" : "Download brand kit"}
-            </button>
-            {report.mode === "quick" && (
-              <Link href={`/inspect?${new URLSearchParams({ url: report.url, mode: "full" })}`} className="rounded-full border border-white/40 px-5 py-3 hover:bg-white/10">
-                Run a full render
-              </Link>
-            )}
-            <a href={report.finalUrl} target="_blank" rel="noreferrer" className="px-3 py-3 underline underline-offset-4 opacity-80 hover:opacity-100">
-              Open the site
-            </a>
-          </div>
-          {kitMessage && (
-            <p role="status" className="mt-3 text-sm">
-              {kitMessage}
-            </p>
-          )}
-          {report.warnings.length > 0 && (
-            <ul className="result-meta mt-8 max-w-[80ch] space-y-1 border-l-2 border-white/60 pl-4 text-sm text-white/75">
-              {report.warnings.slice(0, 4).map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          )}
-
-          {report.colors.length > 0 && <PaletteRibbon colors={report.colors} animate className="result-meta mt-12 h-20 rounded-2xl border-white/20" />}
-        </div>
-      </header>
-
-      <main className="bg-booth">
-        <div className="mx-auto max-w-[1500px] px-5 py-16 sm:px-8 lg:px-12">
-          <div className="min-w-0 space-y-24">
-            <div className="result-section">
-              <FontsSection fonts={report.fonts} families={families} />
-            </div>
-            <div className="result-section">
-              <TypeSection styles={report.typography} families={families} />
-            </div>
-            <div className="result-section">
-              <ColorsSection colors={report.colors} imagePalette={report.imagePalette} />
-            </div>
-            <div className="result-section">
-              <AssetsSection assets={report.assets} zipName={zipName} />
-            </div>
-          </div>
-        </div>
-      </main>
-      <CtaFooter showCta={false} />
+    <div className="mt-8">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 text-black">
+        <button
+          type="button"
+          onClick={downloadKit}
+          disabled={kitBusy}
+          className="rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+        >
+          {kitBusy ? "Preparing brand kit…" : "Download brand kit"}
+        </button>
+        <a href="#report" className="rounded-full px-4 py-2.5 text-sm font-medium hover:bg-black/5">
+          See the full report
+        </a>
+        <a href={report.finalUrl} target="_blank" rel="noreferrer" className="ml-auto px-3 py-2.5 text-sm underline underline-offset-4">
+          Open the site
+        </a>
+      </div>
+      {kitMessage && (
+        <p role="status" className="mt-3 text-sm text-white/80">
+          {kitMessage}
+        </p>
+      )}
+      {report.warnings.length > 0 && (
+        <ul className="mt-6 space-y-1 border-l-2 border-white/60 pl-4 text-sm text-white/75">
+          {report.warnings.slice(0, 4).map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
