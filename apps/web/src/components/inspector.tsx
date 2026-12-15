@@ -89,6 +89,9 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
 
 /* ---------------------------------------------------------------------------------- */
 
+/** Steps a full scan reports, used to fill the progress rule. */
+const TOTAL_STEPS = 7;
+
 function Scanning({
   host,
   state,
@@ -104,9 +107,20 @@ function Scanning({
   const failed = state.status === "error";
   const report = state.status === "done" ? state.report : undefined;
   const done = !!report;
-  const current = done ? undefined : state.log.at(-1);
+  const working = !done && !failed;
   const fonts = report?.fonts ?? state.fonts;
   const colors = report?.colors ?? state.colors;
+  const elementCount = state.elementCount ?? report?.elementCount;
+  const assetCount = report?.assets.length ?? state.assetCount;
+  const progress = done ? 1 : Math.min(state.log.length / TOTAL_STEPS, 0.95);
+
+  const status = failed
+    ? "The scan didn't finish"
+    : report
+      ? state.log.length
+        ? `Scanned in ${(report.durationMs / 1000).toFixed(1)} s`
+        : "Loaded from a scan in the last hour"
+      : (state.log.at(-1)?.message ?? "Connecting to the HueFont server");
 
   useGSAP(
     () => {
@@ -121,114 +135,151 @@ function Scanning({
 
   useGSAP(
     () => {
-      const items = root.current?.querySelectorAll(".log-item");
-      if (prefersReducedMotion() || !items?.length) return;
-      gsap.from(items[items.length - 1], { x: -12, opacity: 0, duration: 0.5, ease: "power3.out" });
-    },
-    { scope: root, dependencies: [state.log.length] },
-  );
-
-  useGSAP(
-    () => {
-      if (prefersReducedMotion() || !state.fonts?.length) return;
+      if (prefersReducedMotion() || !fonts?.length) return;
       gsap.from(".found-font", { yPercent: 100, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 });
     },
-    { scope: root, dependencies: [state.fonts?.length ?? 0] },
+    { scope: root, dependencies: [fonts?.length ?? 0] },
   );
 
   return (
-    <main ref={root} className="relative isolate min-h-dvh overflow-hidden bg-black text-white">
+    <main ref={root} className="relative isolate overflow-hidden bg-black text-white">
       <SideRays intensity={0.75} />
-      <div className="relative mx-auto grid max-w-[1500px] gap-12 px-5 pb-20 pt-28 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-12 lg:pt-32">
+      <div className="relative mx-auto grid max-w-[1500px] gap-x-16 gap-y-12 px-5 pb-24 pt-28 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-12 lg:pt-36">
         <ScanPreview
           image={state.preview}
           host={host}
-          scanning={!failed && !done}
+          scanning={working}
           developed={!!colors && colors.length > 0}
-          annotations={state.annotations}
           tone="dark"
           className="scan-frame lg:sticky lg:top-28 lg:self-start"
         />
 
         <div aria-live="polite" className="min-w-0">
-          <p className="text-sm text-white/50">{report ? `Scanned in ${(report.durationMs / 1000).toFixed(1)} s` : "Scanning"}</p>
-          <h1 className="scan-host display mt-2 break-words text-[clamp(3rem,6.5vw,6.2rem)]">{host}</h1>
+          <h1 className="scan-host display break-words text-[clamp(2.8rem,5.6vw,5.4rem)]">{host}</h1>
+
+          <div className="mt-5">
+            <p className={`flex items-center gap-3 ${failed ? "text-white" : "text-white/70"}`}>
+              {working && (
+                <span className="relative flex size-2" aria-hidden>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-white" />
+                </span>
+              )}
+              {status}
+            </p>
+            {working && (
+              <div className="mt-4 h-px bg-white/15" aria-hidden>
+                <div
+                  className="h-px origin-left bg-white transition-transform duration-700 ease-out"
+                  style={{ transform: `scaleX(${progress})` }}
+                />
+              </div>
+            )}
+          </div>
 
           {failed ? (
-            <div className="mt-10 rounded-2xl border border-white/20 bg-white/[0.04] p-6">
-              <h2 className="text-xl font-semibold">The scan didn't finish</h2>
-              <p className="mt-2 text-lg text-white/75">{state.error}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={onRetry} className="rounded-full bg-white px-5 py-3 font-medium text-black">
+            <div className="mt-8">
+              <p className="max-w-[52ch] text-lg text-white/75">{state.error}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <button type="button" onClick={onRetry} className="rounded-full bg-white px-6 py-3 font-semibold text-black">
                   Try again
                 </button>
-                <Link href="/" className="px-3 py-3 underline underline-offset-4 opacity-80 hover:opacity-100">
+                <Link href="/" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
                   Scan a different site
                 </Link>
               </div>
             </div>
           ) : (
             <>
-              <ol className="mt-10 space-y-px overflow-hidden rounded-2xl border border-white/15">
-                {state.log.length === 0 && (
-                  <li className="bg-white/[0.04] px-5 py-3.5 text-white/60">{done ? "Loaded from a scan in the last hour" : "Connecting to the HueFont server"}</li>
-                )}
-                {state.log.map((entry, i) => {
-                  const isCurrent = entry === current;
-                  return (
-                    <li key={i} className="log-item flex items-center justify-between gap-4 bg-white/[0.04] px-5 py-3.5">
-                      <span className={isCurrent ? "text-white" : "text-white/45"}>{entry.message}</span>
-                      {isCurrent ? (
-                        <span className="relative flex size-2.5" aria-label="Working">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60" />
-                          <span className="relative inline-flex size-2.5 rounded-full bg-white" />
-                        </span>
-                      ) : (
-                        <span className="text-xs text-white/40">Done</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
+              <dl className="mt-10 border-t border-white/15">
+                <SheetRow label="Fonts">
+                  {fonts && fonts.length > 0 ? (
+                    <ul>
+                      {fonts.slice(0, 4).map((f) => (
+                        <li key={f.name} className="overflow-hidden">
+                          <span
+                            className="found-font block truncate text-[clamp(1.9rem,3vw,2.6rem)] leading-[1.15]"
+                            style={{ fontFamily: specimenFamily(families, f.name) }}
+                          >
+                            {f.name}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <Waiting>Read once the page has rendered</Waiting>
+                  )}
+                </SheetRow>
 
-              <Counters
-                stats={[
-                  { label: "Elements measured", value: state.elementCount ?? report?.elementCount },
-                  { label: "Fonts", value: fonts?.length },
-                  { label: "Colours", value: colors?.length },
-                  { label: "Assets", value: report?.assets.length ?? state.assetCount },
-                ]}
-              />
+                <SheetRow label="Palette">
+                  {colors && colors.length > 0 ? (
+                    <PaletteRibbon colors={colors} animate className="h-12 rounded-md border-white/20" />
+                  ) : (
+                    <Waiting>Weighted by how much of the page each colour covers</Waiting>
+                  )}
+                </SheetRow>
+
+                <SheetRow label="Measured">
+                  {elementCount !== undefined || done ? (
+                    <p className="text-lg leading-relaxed text-white/70">
+                      <Tally value={elementCount} /> elements, <Tally value={colors?.length} /> colours and <Tally value={assetCount} /> logos,
+                      icons and images
+                    </p>
+                  ) : (
+                    <Waiting>Every visible element, once the page settles</Waiting>
+                  )}
+                </SheetRow>
+              </dl>
 
               {report && <ReportActions report={report} />}
-
-              {fonts && fonts.length > 0 && (
-                <div className="mt-12">
-                  <h2 className="mb-3 text-sm text-white/50">Fonts found</h2>
-                  <ul className="space-y-1">
-                    {fonts.slice(0, 4).map((f) => (
-                      <li key={f.name} className="overflow-hidden">
-                        <span className="found-font block truncate text-[2.6rem] leading-tight" style={{ fontFamily: specimenFamily(families, f.name) }}>
-                          {f.name}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {colors && colors.length > 0 && (
-                <div className="mt-10">
-                  <h2 className="mb-3 text-sm text-white/50">Palette found</h2>
-                  <PaletteRibbon colors={colors} animate className="rounded-xl border-white/20" />
-                </div>
-              )}
-
             </>
           )}
         </div>
       </div>
     </main>
+  );
+}
+
+function SheetRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-x-6 gap-y-3 border-b border-white/15 py-6 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+      <dt className="pt-1 text-sm text-white/50">{label}</dt>
+      <dd className="min-w-0">{children}</dd>
+    </div>
+  );
+}
+
+function Waiting({ children }: { children: React.ReactNode }) {
+  return <p className="pt-0.5 text-white/35">{children}</p>;
+}
+
+/** A number that counts up to its value whenever the value changes. */
+function Tally({ value }: { value?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(0);
+
+  useGSAP(
+    () => {
+      const node = ref.current;
+      if (value === undefined || !node) return;
+      const obj = { v: shown.current };
+      gsap.to(obj, {
+        v: value,
+        duration: prefersReducedMotion() ? 0 : 1.2,
+        ease: "power3.out",
+        onUpdate: () => {
+          shown.current = obj.v;
+          node.textContent = Math.round(obj.v).toLocaleString();
+        },
+      });
+    },
+    { dependencies: [value] },
+  );
+
+  return (
+    <span ref={ref} className="numeric font-semibold text-white">
+      0
+    </span>
   );
 }
 
@@ -256,7 +307,7 @@ function Results({
 
   return (
     <div ref={root} id="report">
-      <main className="bg-booth">
+      <main className="bg-white">
         <div className="mx-auto max-w-[1500px] px-5 py-16 sm:px-8 lg:px-12">
           <div className="min-w-0 space-y-24">
             <div className="result-section">
@@ -279,9 +330,10 @@ function Results({
   );
 }
 
-/** Shown on the scan screen once the scan is done: brand kit download, links and any warnings. */
+/** Shown under the spec sheet once the scan is done: brand kit download, links and any warnings. */
 function ReportActions({ report }: { report: ScanReport }) {
-  const zipName = hostOf(report.finalUrl).replace(/[^a-z0-9.-]+/gi, "-");
+  const host = hostOf(report.finalUrl);
+  const zipName = host.replace(/[^a-z0-9.-]+/gi, "-");
   const [kitBusy, setKitBusy] = useState(false);
   const [kitMessage, setKitMessage] = useState<string | null>(null);
 
@@ -305,77 +357,35 @@ function ReportActions({ report }: { report: ScanReport }) {
   };
 
   return (
-    <div className="mt-8">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 text-black">
+    <div className="mt-10">
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
         <button
           type="button"
           onClick={downloadKit}
           disabled={kitBusy}
-          className="rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-full bg-white px-6 py-3 font-semibold text-black transition-opacity disabled:opacity-60"
         >
           {kitBusy ? "Preparing brand kit…" : "Download brand kit"}
         </button>
-        <a href="#report" className="rounded-full px-4 py-2.5 text-sm font-medium hover:bg-black/5">
+        <a href="#report" className="font-medium underline decoration-white/30 underline-offset-[6px] hover:decoration-white">
           See the full report
         </a>
-        <a href={report.finalUrl} target="_blank" rel="noreferrer" className="ml-auto px-3 py-2.5 text-sm underline underline-offset-4">
-          Open the site
+        <a href={report.finalUrl} target="_blank" rel="noreferrer" className="text-white/60 hover:text-white">
+          Open {host}
         </a>
       </div>
       {kitMessage && (
-        <p role="status" className="mt-3 text-sm text-white/80">
+        <p role="status" className="mt-4 text-sm text-white/80">
           {kitMessage}
         </p>
       )}
       {report.warnings.length > 0 && (
-        <ul className="mt-6 space-y-1 border-l-2 border-white/60 pl-4 text-sm text-white/75">
+        <ul className="mt-8 max-w-[60ch] space-y-1 border-l border-white/40 pl-4 text-sm text-white/65">
           {report.warnings.slice(0, 4).map((w) => (
             <li key={w}>{w}</li>
           ))}
         </ul>
       )}
     </div>
-  );
-}
-
-/* ---------------------------------------------------------------------------------- */
-
-/** Live tallies that count up as results stream in. */
-function Counters({ stats }: { stats: { label: string; value?: number }[] }) {
-  const root = useRef<HTMLDListElement>(null);
-  const shown = useRef<number[]>(stats.map(() => 0));
-
-  useGSAP(
-    () => {
-      const nodes = root.current?.querySelectorAll<HTMLElement>("[data-count]");
-      nodes?.forEach((node, i) => {
-        const target = stats[i].value;
-        if (target === undefined) return;
-        const obj = { v: shown.current[i] };
-        gsap.to(obj, {
-          v: target,
-          duration: prefersReducedMotion() ? 0 : 1.2,
-          ease: "power3.out",
-          onUpdate: () => {
-            shown.current[i] = obj.v;
-            node.textContent = Math.round(obj.v).toLocaleString();
-          },
-        });
-      });
-    },
-    { scope: root, dependencies: stats.map((s) => s.value ?? -1) },
-  );
-
-  return (
-    <dl ref={root} className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-4">
-      {stats.map((s) => (
-        <div key={s.label} className="bg-black/60 px-4 py-4 backdrop-blur-sm">
-          <dt className="text-xs text-white/50">{s.label}</dt>
-          <dd data-count className={`numeric mt-1 text-3xl font-semibold ${s.value === undefined ? "text-white/25" : ""}`}>
-            {s.value === undefined ? "0" : "0"}
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }
