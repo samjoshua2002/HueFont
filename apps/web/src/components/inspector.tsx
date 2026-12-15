@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Annotation, ColorReport, FontReport, ScanMode, ScanReport, ScanStage } from "@huefont/core";
+import type { ColorReport, FontReport, ScanMode, ScanReport, ScanStage } from "@huefont/core";
 import { downloadZip, hostOf, streamScan } from "@/lib/api";
 import { kitFiles } from "@/lib/exports";
 import { gsap, prefersReducedMotion, SplitText, useGSAP } from "@/lib/gsap";
 import { specimenFamily, useFontFaces } from "@/lib/use-font-faces";
 import { SideRays } from "./fx/side-rays";
-import { ScanPreview, type PreviewImage } from "./scan-preview";
 import { AssetsSection } from "./sections/assets-section";
 import { ColorsSection, PaletteRibbon } from "./sections/colors-section";
 import { FontsSection } from "./sections/fonts-section";
@@ -19,10 +18,8 @@ import { Nav } from "./site/nav";
 interface ScanState {
   /** "ready": finished, held on screen briefly so the measurements can be seen. */
   status: "scanning" | "ready" | "done" | "error";
-  annotations?: Annotation[];
   elementCount?: number;
   log: { stage: ScanStage; message: string }[];
-  preview?: PreviewImage;
   fonts?: FontReport[];
   colors?: ColorReport[];
   assetCount?: number;
@@ -45,7 +42,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
           case "stage":
             return { ...s, log: [...s.log, { stage: event.stage, message: event.message }] };
           case "preview":
-            return { ...s, preview: { src: event.image, width: event.width, height: event.height } };
+            return s;
           case "fonts":
             return { ...s, fonts: event.fonts };
           case "colors":
@@ -53,14 +50,12 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
           case "assets":
             return { ...s, assetCount: event.count };
           case "annotations":
-            return { ...s, annotations: event.items, elementCount: event.elementCount };
+            return { ...s, elementCount: event.elementCount };
           case "done":
             return {
               ...s,
               status: event.report.mode === "full" && !prefersReducedMotion() ? "ready" : "done",
-              annotations: s.annotations ?? event.report.annotations,
               report: event.report,
-              preview: s.preview ?? (event.report.screenshot ? { src: event.report.screenshot, width: 720, height: 0 } : undefined),
             };
           case "error":
             return { ...s, status: "error", error: event.error };
@@ -135,7 +130,6 @@ function Scanning({
       if (prefersReducedMotion()) return;
       const split = SplitText.create(".scan-host", { type: "chars", charsClass: "hero-char" });
       gsap.from(split.chars, { "--wdth": 125, "--wght": 200, opacity: 0, yPercent: 40, duration: 1.2, ease: "expo.out", stagger: 0.03 });
-      gsap.from(".scan-frame", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", delay: 0.15 });
       return () => split.revert();
     },
     { scope: root },
@@ -161,17 +155,7 @@ function Scanning({
   return (
     <main ref={root} className="relative isolate min-h-dvh overflow-hidden bg-black text-white">
       <SideRays intensity={0.75} />
-      <div className="relative mx-auto grid max-w-[1500px] gap-12 px-5 pb-20 pt-28 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-12 lg:pt-32">
-        <ScanPreview
-          image={state.preview}
-          host={host}
-          scanning={!failed && !ready}
-          developed={!!state.colors && state.colors.length > 0}
-          annotations={state.annotations}
-          tone="dark"
-          className="scan-frame lg:sticky lg:top-28 lg:self-start"
-        />
-
+      <div className="relative mx-auto max-w-[820px] px-5 pb-20 pt-28 sm:px-8 lg:px-12 lg:pt-32">
         <div aria-live="polite" className="min-w-0">
           <p className="text-sm text-white/50">{mode === "full" ? "Full render" : "Quick read"}</p>
           <h1 className="scan-host display mt-2 break-words text-[clamp(3rem,6.5vw,6.2rem)]">{host}</h1>
