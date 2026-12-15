@@ -82,7 +82,10 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
   return (
     <>
       <Nav>
-        <Link href="/" className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black">
+        <Link
+          href="/"
+          className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white"
+        >
           New scan
         </Link>
       </Nav>

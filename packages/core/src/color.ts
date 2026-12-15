@@ -39,6 +39,58 @@ export function toHex({ r, g, b }: { r: number; g: number; b: number }): string 
   return "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
+export type ColorFormat = "hex" | "rgb" | "cmyk" | "hsb";
+
+/** Convert 0–255 RGB into CMYK percentages [c, m, y, k] (0–100). */
+export function toCmyk([r, g, b]: [number, number, number]): [number, number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const k = 1 - Math.max(rn, gn, bn);
+  if (k >= 1) return [0, 0, 0, 100];
+  const c = Math.round(((1 - rn - k) / (1 - k)) * 100);
+  const m = Math.round(((1 - gn - k) / (1 - k)) * 100);
+  const y = Math.round(((1 - bn - k) / (1 - k)) * 100);
+  return [c, m, y, Math.round(k * 100)];
+}
+
+/** Convert 0–255 RGB into HSB/HSV [h (0–359), s (0–100), b (0–100)]. */
+export function toHsb([r, g, b]: [number, number, number]): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
+    else if (max === gn) h = ((bn - rn) / d + 2) * 60;
+    else h = ((rn - gn) / d + 4) * 60;
+  }
+  const s = max === 0 ? 0 : Math.round((d / max) * 100);
+  return [Math.round(h) % 360, s, Math.round(max * 100)];
+}
+
+/** Format a colour into HEX, RGB, CMYK, or HSB string ready to display or copy. */
+export function formatColor(c: Pick<ColorReport, "hex" | "rgb" | "alpha">, format: ColorFormat): string {
+  const [r, g, b] = c.rgb;
+  switch (format) {
+    case "hex":
+      return c.hex;
+    case "rgb":
+      return c.alpha < 1 ? `rgba(${r}, ${g}, ${b}, ${Number(c.alpha.toFixed(2))})` : `rgb(${r}, ${g}, ${b})`;
+    case "cmyk": {
+      const [cy, m, y, k] = toCmyk(c.rgb);
+      return `cmyk(${cy}%, ${m}%, ${y}%, ${k}%)`;
+    }
+    case "hsb": {
+      const [h, s, br] = toHsb(c.rgb);
+      return `hsb(${h}°, ${s}%, ${br}%)`;
+    }
+  }
+}
+
 const COLOR_TOKEN =
   /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)|\b[a-z]{3,20}\b/gi;
 

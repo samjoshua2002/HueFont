@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Check, Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { AssetReport, AssetType } from "@huefont/core";
 import { downloadZip, proxied } from "@/lib/api";
@@ -127,8 +127,12 @@ export function AssetsSection({ assets, zipName }: { assets: AssetReport[]; zipN
                     />
                     <span
                       aria-hidden
-                      className={`absolute top-2 left-2 size-4 border border-ink ${isSelected ? "bg-ink" : "bg-sheet"}`}
-                    />
+                      className={`absolute top-2 left-2 flex size-5 items-center justify-center rounded-[3px] border border-ink ${
+                        isSelected ? "bg-ink text-sheet" : "bg-sheet"
+                      }`}
+                    >
+                      {isSelected && <Check size={13} strokeWidth={2.75} />}
+                    </span>
                   </button>
                   <div className="flex items-center gap-2 border-t border-ink px-3 py-2 text-xs">
                     <div className="min-w-0 flex-1">

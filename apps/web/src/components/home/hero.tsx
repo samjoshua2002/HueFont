@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { SideRays } from "@/components/fx/side-rays";
 import { UrlForm } from "@/components/url-form";
-import { gsap, prefersReducedMotion, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -11,42 +11,33 @@ export function Hero() {
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      const split = SplitText.create(".hero-title", { type: "chars,words", charsClass: "hero-char" });
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      // Each letter arrives wide and light, then snaps into the condensed heavy cut.
-      tl.from(split.chars, {
-        "--wdth": 125,
-        "--wght": 200,
-        yPercent: 60,
-        opacity: 0,
-        duration: 1.4,
-        stagger: 0.022,
-      })
-        .from(".hero-sub", { y: 16, opacity: 0, duration: 1 }, "-=1.0")
-        .from(".hero-form", { y: 24, opacity: 0, duration: 1.1 }, "-=0.85")
-        .from(".hero-card", { y: 60, opacity: 0, rotateX: 12, duration: 1.4, stagger: 0.12 }, "-=0.9");
+      tl.from(".hero-form", { y: 24, opacity: 0, duration: 1.1 }).from(
+        ".hero-card",
+        { y: 60, opacity: 0, rotateX: 12, duration: 1.4, stagger: 0.12 },
+        "-=0.9",
+      );
 
       gsap.to(".hero-card-stack", {
         yPercent: -12,
         ease: "none",
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
       });
-      return () => split.revert();
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="inspect" className="relative isolate overflow-hidden bg-black text-white">
+    <section ref={root} id="inspect" className="relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white">
       <SideRays />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
 
-      <div className="relative mx-auto grid max-w-[1400px] gap-16 px-5 pb-24 pt-36 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end lg:px-12 lg:pb-32 lg:pt-44">
+      <div className="relative mx-auto grid w-full max-w-[1400px] gap-16 px-5 pb-16 pt-28 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end lg:px-12 lg:pb-20 lg:pt-32">
         <div>
-          <h1 className="hero-title display text-[clamp(3.4rem,8.2vw,8.4rem)] leading-[0.86]">
+          <h1 className="hero-title display text-[clamp(3rem,6.7vw,96px)] leading-[0.86]">
             Every font and colour on any website.
           </h1>
-          <p className="hero-sub mt-8 max-w-[46ch] text-lg text-white/70 sm:text-xl">
+          <p className="hero-sub mt-8 max-w-[46ch] text-[18px] text-white/70 sm:text-[21px]">
             HueFont opens a site in a real browser and measures what's actually on screen: typefaces, type scale, palette and logos. Then
             hands it all back as a brand kit.
           </p>

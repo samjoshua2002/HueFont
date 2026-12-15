@@ -1,4 +1,4 @@
-import type { ColorReport, ScanReport, TypeStyle } from "@huefont/core";
+import { toCmyk, toHsb, type ColorReport, type ScanReport, type TypeStyle } from "@huefont/core";
 
 const slug = (s: string) =>
   s
@@ -31,7 +31,19 @@ export function paletteTailwind(colors: ColorReport[]): string {
 export function paletteJson(colors: ColorReport[]): string {
   const names = tokenNames(colors);
   return JSON.stringify(
-    Object.fromEntries(colors.map((c, i) => [names[i], { hex: c.hex, rgb: c.rgb, share: Number(c.share.toFixed(4)), roles: c.roles }])),
+    Object.fromEntries(
+      colors.map((c, i) => [
+        names[i],
+        {
+          hex: c.hex,
+          rgb: c.rgb,
+          cmyk: toCmyk(c.rgb),
+          hsb: toHsb(c.rgb),
+          share: Number(c.share.toFixed(4)),
+          roles: c.roles,
+        },
+      ]),
+    ),
     null,
     2,
   );

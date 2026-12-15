@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 
 const LINKS = [
@@ -9,12 +12,28 @@ const LINKS = [
 ];
 
 /**
- * Fixed navigation drawn in white with mix-blend-mode: difference,
- * so it reads as white on black sections and black on light ones.
+ * Fixed navigation: transparent with mix-blend-mode: difference at the top,
+ * then fills with a solid white background once the page is scrolled.
  */
 export function Nav({ children }: { children?: React.ReactNode }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
+    <header
+      data-scrolled={scrolled ? "true" : "false"}
+      className={`group fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+        scrolled
+          ? "pointer-events-auto border-b border-black/10 bg-white text-black"
+          : "pointer-events-none border-b border-transparent bg-transparent text-white mix-blend-difference"
+      }`}
+    >
       <div className="pointer-events-auto flex items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-7 text-[0.95rem] md:flex">
@@ -26,7 +45,12 @@ export function Nav({ children }: { children?: React.ReactNode }) {
         </nav>
         <div className="flex items-center gap-3">
           {children ?? (
-            <Link href="/#inspect" className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black">
+            <Link
+              href="/#inspect"
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                scrolled ? "bg-black text-white" : "bg-white text-black"
+              }`}
+            >
               Inspect a site
             </Link>
           )}
