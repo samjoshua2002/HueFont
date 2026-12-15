@@ -65,5 +65,5 @@ export function useFontFaces(fonts: FontReport[]): Record<string, string> {
 
 /** Font-family stack for showing a detected font: the loaded file, else the name (works if installed). */
 export function specimenFamily(families: Record<string, string>, name: string): string {
-  return `${families[name] ?? `"${name}"`}, "${name}", var(--font-archivo), sans-serif`;
+  return `${families[name] ?? `"${name}"`}, "${name}", var(--font-space-grotesk), sans-serif`;
 }

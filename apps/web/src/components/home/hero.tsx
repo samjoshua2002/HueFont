@@ -58,7 +58,7 @@ function HeroCards() {
     <div className="hero-card-stack relative hidden h-[36rem] [perspective:1200px] lg:block" aria-hidden>
       <div className="hero-card absolute right-0 top-0 w-[22rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-6 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
         <p className="text-sm text-white/50">Fonts</p>
-        <p className="mt-3 text-5xl" style={{ fontVariationSettings: '"wdth" 100', fontWeight: 600 }}>
+        <p className="mt-3 text-5xl" style={{ fontWeight: 600 }}>
           Inter
         </p>
         <p className="mt-1 text-sm text-white/50">Google Fonts, 400 to 700</p>

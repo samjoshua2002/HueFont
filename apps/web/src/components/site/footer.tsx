@@ -7,7 +7,7 @@ import { SideRays } from "@/components/fx/side-rays";
 import { UrlForm } from "@/components/url-form";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
-/** Closing call to action and footer. The giant wordmark stretches across the width axis as it scrolls in. */
+/** Closing call to action and footer. The giant wordmark shifts weight across its halves as it scrolls in. */
 export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
   const root = useRef<HTMLElement>(null);
 
@@ -16,13 +16,13 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       if (prefersReducedMotion()) return;
       gsap.fromTo(
         ".footer-hue",
-        { "--wdth": 125, "--wght": 200 },
-        { "--wdth": 62, "--wght": 880, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+        { "--wght": 300 },
+        { "--wght": 700, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
       );
       gsap.fromTo(
         ".footer-font",
-        { "--wdth": 62, "--wght": 880 },
-        { "--wdth": 125, "--wght": 200, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+        { "--wght": 700 },
+        { "--wght": 300, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
       );
     },
     { scope: root },
@@ -61,10 +61,10 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       </div>
 
       <p className="footer-word relative select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center leading-[0.78] text-white" aria-hidden>
-        <span className="footer-hue var-type inline-block text-[21vw]" style={{ "--wdth": 62, "--wght": 880 } as React.CSSProperties}>
+        <span className="footer-hue var-type inline-block text-[21vw]" style={{ "--wght": 700 } as React.CSSProperties}>
           Hue
         </span>
-        <span className="footer-font var-type inline-block text-[21vw]" style={{ "--wdth": 125, "--wght": 200 } as React.CSSProperties}>
+        <span className="footer-font var-type inline-block text-[21vw]" style={{ "--wght": 300 } as React.CSSProperties}>
           Font
         </span>
       </p>

@@ -14,7 +14,7 @@
   --color-rule: #c4c4c4;
   --color-well: #d6d6d6;
 
-  --font-sans: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
 
   /* Modular scale, ratio 1.25 from a 16px base */
   --text-xs: 0.8rem;
@@ -57,21 +57,19 @@
 }
 
 @layer utilities {
-  /* The condensed display cut of Archivo — the voice of the whole product. */
+  /* Display cut of Space Grotesk — bold and tightly tracked. */
   .display {
-    font-variation-settings: "wdth" 62;
-    font-weight: 820;
-    letter-spacing: -0.01em;
-    line-height: 0.9;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 0.92;
   }
   .semi-condensed {
-    font-variation-settings: "wdth" 82;
+    letter-spacing: -0.01em;
   }
-  /* Type driven by CSS variables so GSAP can animate the width and weight axes. */
+  /* Type driven by CSS variable so GSAP can animate the weight axis. */
   .var-type,
   .hero-char {
-    font-variation-settings: "wdth" var(--wdth, 62);
-    font-weight: var(--wght, 820);
+    font-weight: var(--wght, 700);
   }
   .hero-char {
     display: inline-block;
