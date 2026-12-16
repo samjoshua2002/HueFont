@@ -13,6 +13,8 @@ export const env = {
   maxConcurrentScans: num(process.env.MAX_CONCURRENT_SCANS, 3),
   scanTimeoutMs: num(process.env.SCAN_TIMEOUT_MS, 45_000),
   isProduction: process.env.NODE_ENV === "production",
+  /** Unsplash Access Key for photo suggestions; the feature is off when empty. Never sent to browsers. */
+  unsplashAccessKey: process.env.UNSPLASH_ACCESS_KEY ?? "",
   /** Local development only: lets 10.x / 192.168.x addresses through (e.g. campus or office split DNS). */
   allowPrivateNetwork: process.env.ALLOW_PRIVATE_NETWORK === "1" && process.env.NODE_ENV !== "production",
 };

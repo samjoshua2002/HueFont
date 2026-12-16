@@ -1,0 +1,200 @@
+import type { FastifyInstance } from "fastify";
+import { blurhashColors, hexToRgb, paletteDistance, rgbToHex, toHsl, unsplashColorFor, type UnsplashColor } from "@huefont/core";
+import { env } from "../env";
+import { ScanError } from "../net/safe-fetch";
+
+/** Website use cases offered as chips in the UI. Anything else is refused so the cache stays small. */
+export const PHOTO_THEMES = {
+  hero: { keyword: "background", orientation: "landscape" },
+  abstract: { keyword: "abstract", orientation: "landscape" },
+  workspace: { keyword: "desk setup", orientation: "landscape" },
+  technology: { keyword: "technology", orientation: "landscape" },
+  people: { keyword: "office team", orientation: "landscape" },
+  product: { keyword: "product flat lay", orientation: "squarish" },
+  architecture: { keyword: "architecture", orientation: "portrait" },
+  nature: { keyword: "landscape", orientation: "landscape" },
+} as const;
+type Theme = keyof typeof PHOTO_THEMES;
+
+/**
+ * Unsplash matches short queries best, and its colour filter alone pulls in unrelated photos
+ * (black is mostly dark food shots), so the colour also goes into the words: "dark background", "blue technology".
+ */
+const COLOUR_WORDS: Record<UnsplashColor, string> = {
+  black: "dark",
+  white: "white",
+  black_and_white: "monochrome",
+  yellow: "yellow",
+  orange: "orange",
+  red: "red",
+  purple: "purple",
+  magenta: "pink",
+  green: "green",
+  teal: "teal",
+  blue: "blue",
+};
+
+export interface PhotoSuggestion {
+  id: string;
+  /** Distance from the whole palette in Delta E; lower is closer. */
+  distance: number;
+  /** The photo's main colours, from its BlurHash. */
+  swatches: string[];
+  width: number;
+  height: number;
+  alt: string;
+  thumb: string;
+  full: string;
+  page: string;
+  author: string;
+  authorUrl: string;
+}
+
+interface UnsplashPhoto {
+  id: string;
+  color: string | null;
+  blur_hash: string | null;
+  width: number;
+  height: number;
+  alt_description: string | null;
+  description: string | null;
+  urls: { small: string; regular: string };
+  links: { html: string };
+  user: { name: string; links: { html: string } };
+}
+
+type Rgb = [number, number, number];
+type Cached = Omit<PhotoSuggestion, "distance" | "swatches"> & { grid: Rgb[] };
+
+const UTM = "utm_source=huefont&utm_medium=referral";
+const withUtm = (url: string) => url + (url.includes("?") ? "&" : "?") + UTM;
+
+/** Unsplash allows 50 requests an hour on a demo key, so each theme+colour search is reused for 6 hours. */
+const CACHE_MS = 6 * 60 * 60 * 1000;
+const cache = new Map<string, { at: number; photos: Cached[] }>();
+
+async function searchUnsplash(theme: Theme, color: UnsplashColor): Promise<Cached[]> {
+  const key = `${theme}:${color}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.photos;
+
+  const { keyword, orientation } = PHOTO_THEMES[theme];
+  const query = `${COLOUR_WORDS[color]} ${keyword}`;
+  const params = new URLSearchParams({ query, color, orientation, per_page: "30", content_filter: "high" });
+  const res = await fetch(`https://api.unsplash.com/search/photos?${params}`, {
+    headers: { Authorization: `Client-ID ${env.unsplashAccessKey}`, "Accept-Version": "v1" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (res.status === 403 || res.status === 429) {
+    throw new ScanError("rate_limited", "Photo suggestions are busy right now. Try again in a few minutes.", 429);
+  }
+  if (!res.ok) throw new ScanError("fetch_failed", "Couldn't load photos from Unsplash. Try again.", 502);
+
+  const body = (await res.json()) as { results: UnsplashPhoto[] };
+  const photos = body.results.map((p) => {
+    const grid = blurhashColors(p.blur_hash ?? "");
+    return {
+      id: p.id,
+      grid: grid.length ? grid : [hexToRgb(p.color ?? "#808080")],
+      width: p.width,
+      height: p.height,
+      alt: p.alt_description ?? p.description ?? `${query} photo`,
+      thumb: p.urls.small,
+      full: p.urls.regular,
+      page: withUtm(p.links.html),
+      author: p.user.name,
+      authorUrl: withUtm(p.user.links.html),
+    };
+  });
+  cache.set(key, { at: Date.now(), photos });
+  return photos;
+}
+
+/**
+ * The Unsplash colour filters worth searching for a palette: the two hues most of its colours
+ * fall under. Greys and near-blacks count for less, as almost every photo has some.
+ */
+function filtersFor(palette: string[]): UnsplashColor[] {
+  const score = new Map<UnsplashColor, number>();
+  for (const hex of palette) {
+    const f = unsplashColorFor(hex);
+    const [, s, l] = toHsl(hexToRgb(hex));
+    const neutral = f === "black" || f === "white" || f === "black_and_white";
+    score.set(f, (score.get(f) ?? 0) + (neutral ? 0.6 : 1 + s * (1 - Math.abs(l - 0.5))));
+  }
+  return [...score.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([f]) => f);
+}
+
+/** A few distinct colours from a photo's grid, for the strip under each photo. */
+function swatchesOf(grid: Rgb[]): string[] {
+  const out: string[] = [];
+  for (const rgb of grid) {
+    if (out.every((o) => paletteDistance([o], [rgb]) > 14)) out.push(rgbToHex(rgb));
+    if (out.length === 5) break;
+  }
+  return out;
+}
+
+export async function photoRoutes(app: FastifyInstance) {
+  await app.register(photoDownloadRoute);
+
+  /** GET /v1/photos?colors=0B6690,1F2A38,4CC0EC&theme=hero — Unsplash photos that match the palette as a whole. */
+  app.get<{ Querystring: { colors?: string; hex?: string; theme?: string } }>(
+    "/v1/photos",
+    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
+    async (req) => {
+      if (!env.unsplashAccessKey) throw new ScanError("internal", "Photo suggestions aren't set up on this server.", 503);
+      const raw = (req.query.colors ?? req.query.hex ?? "").split(",").slice(0, 8);
+      const palette = raw.map((c) => `#${c.trim().replace(/^#/, "")}`.toUpperCase());
+      if (!palette.length || palette.some((c) => !/^#[0-9A-F]{6}$/.test(c))) {
+        throw new ScanError("invalid_url", "Give colours as 6-digit hex codes, separated by commas.", 400);
+      }
+      const theme = (req.query.theme ?? "hero").toLowerCase() as Theme;
+      if (!Object.hasOwn(PHOTO_THEMES, theme)) {
+        throw new ScanError("invalid_url", `Theme must be one of: ${Object.keys(PHOTO_THEMES).join(", ")}.`, 400);
+      }
+
+      const filters = filtersFor(palette);
+      const results = await Promise.all(filters.map((f) => searchUnsplash(theme, f)));
+      const seen = new Set<string>();
+      const photos = results
+        .flat()
+        .filter((p) => !seen.has(p.id) && !!seen.add(p.id))
+        .map(({ grid, ...p }) => ({
+          ...p,
+          distance: Math.round(paletteDistance(palette, grid) * 10) / 10,
+          swatches: swatchesOf(grid),
+        }))
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 15);
+      return { palette, theme, filters, photos };
+    },
+  );
+}
+
+export async function photoDownloadRoute(app: FastifyInstance) {
+  /**
+   * GET /v1/photos/:id/download — Unsplash's terms require telling them when a photo is downloaded.
+   * This registers the download and sends the browser on to the full-size file.
+   */
+  app.get<{ Params: { id: string } }>(
+    "/v1/photos/:id/download",
+    { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      if (!env.unsplashAccessKey) throw new ScanError("internal", "Photo suggestions aren't set up on this server.", 503);
+      const { id } = req.params;
+      if (!/^[A-Za-z0-9_-]{4,32}$/.test(id)) throw new ScanError("invalid_url", "That isn't an Unsplash photo id.", 400);
+      const res = await fetch(`https://api.unsplash.com/photos/${id}/download`, {
+        headers: { Authorization: `Client-ID ${env.unsplashAccessKey}`, "Accept-Version": "v1" },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new ScanError("fetch_failed", "Couldn't get that photo from Unsplash.", 502);
+      const { url } = (await res.json()) as { url?: string };
+      if (!url || !url.startsWith("https://images.unsplash.com/")) throw new ScanError("fetch_failed", "Unsplash sent an unexpected link.", 502);
+      return reply.redirect(url);
+    },
+  );
+}

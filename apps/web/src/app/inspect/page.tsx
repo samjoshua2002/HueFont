@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Inspector } from "@/components/inspector";
 import { hostOf } from "@/lib/api";
+import { AppShell } from "@/components/site/app-shell";
 
 type Props = { searchParams: Promise<{ url?: string }> };
 
@@ -18,5 +19,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function InspectPage({ searchParams }: Props) {
   const { url } = await searchParams;
   if (!url) redirect("/");
-  return <Inspector key={url} url={url} mode="full" />;
+  return (
+    <AppShell>
+      <Inspector key={url} url={url} mode="full" />
+    </AppShell>
+  );
 }

@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/#how", label: "How it works" },
   { href: "/#exports", label: "Exports" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/tools/image-colours", label: "Tools", mobileOnly: true },
 ];
 
 /**
@@ -29,21 +30,21 @@ export function Nav({ children }: { children?: React.ReactNode }) {
   return (
     <header
       data-scrolled={scrolled ? "true" : "false"}
-      className={`group fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+      className={`group fixed inset-x-0 top-0 z-50 lg:left-[260px] transition-colors duration-200 ${
         scrolled
           ? "pointer-events-auto border-b border-black/10 bg-white text-black"
           : "pointer-events-none border-b border-transparent bg-transparent text-white"
       }`}
     >
       <div className="pointer-events-auto flex items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
-        <Logo />
+        <Logo className="lg:invisible" />
         <nav aria-label="Main" className="hidden items-center gap-7 text-[0.95rem] md:flex">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               onClick={(e) => handleHashLinkClick(e, l.href)}
-              className="opacity-80 transition-opacity hover:opacity-100"
+              className={`opacity-80 transition-opacity hover:opacity-100 ${"mobileOnly" in l ? "lg:hidden" : ""}`}
             >
               {l.label}
             </Link>
