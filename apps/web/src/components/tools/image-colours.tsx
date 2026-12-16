@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { Search, Upload, X } from "lucide-react";
+import { Check, Search, Upload, X } from "lucide-react";
 import { deltaE, hexToRgb, hslToHex, quantize, rgbToHex, toCmyk, toHsl } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
 import { SideRays } from "@/components/fx/side-rays";
@@ -266,23 +266,7 @@ export function ImageColours() {
   return (
     <main className="flex flex-col gap-8 px-5 pb-20 pt-8 sm:px-8 lg:px-14 lg:pt-10" {...getRootProps()}>
       <input {...getInputProps()} aria-label="Choose an image" />
-
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-4 border-b border-black pb-5">
-        <div className="min-w-0 flex-1 basis-80">
-          <p className="mb-1.5 truncate text-sm text-graphite">
-            {image.name}, {image.width} × {image.height}
-          </p>
-          <h1 className="display text-[clamp(2.5rem,5vw,4rem)]">Image colours</h1>
-        </div>
-        {(
-          <div className="flex flex-wrap gap-2.5">
-            <button type="button" onClick={open} className="h-11 rounded-xl border border-black px-5 font-semibold">
-              Replace image
-            </button>
-            <ExportMenu picks={picks} />
-          </div>
-        )}
-      </header>
+      <h1 className="sr-only">Image colours</h1>
 
       {error && (
         <p role="alert" className="flex items-center gap-3 rounded-xl border border-black px-4 py-3">
@@ -349,12 +333,17 @@ export function ImageColours() {
             <p className="text-sm text-graphite">
               Click the image to pick a colour. Hold Shift to average the 9 × 9 pixels under the cursor.
             </p>
+            <div className="flex flex-wrap gap-2.5">
+              <button type="button" onClick={open} className="h-11 rounded-xl border border-black px-5 text-[15px] font-semibold">
+                Replace image
+              </button>
+              <ExportMenu picks={picks} />
+            </div>
           </section>
 
           {current && (
             <ColourPanel
               hex={current}
-              imagePalette={imagePalette}
               picks={picks}
               selected={selected}
               onSelect={setSelected}
@@ -366,6 +355,8 @@ export function ImageColours() {
           )}
         </div>
       )}
+
+      {current && <PaletteSuggestions hex={current} imagePalette={imagePalette} />}
 
       {picks.length > 0 && !scanning && (
         <PhotoSuggestions
@@ -462,14 +453,12 @@ function ScanGlass({ hex, left, top }: { hex: string; left: number; top: number 
 
 function ColourPanel({
   hex,
-  imagePalette,
   picks,
   selected,
   onSelect,
   onRemove,
 }: {
   hex: string;
-  imagePalette: string[];
   picks: string[];
   selected: number;
   onSelect: (index: number) => void;
@@ -482,17 +471,6 @@ function ColourPanel({
     { label: "RGB", value: `rgb(${rgb.join(", ")})` },
     { label: "HSL", value: `hsl(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)` },
     { label: "CMYK", value: toCmyk(rgb).join(", ") },
-  ];
-  // Near-black, near-white and grey picks give muddy harmonies, so build those from a mid tone.
-  const hs = Math.max(s, 0.35);
-  const hl = Math.min(Math.max(l, 0.32), 0.68);
-  const rot = (d: number) => hslToHex(h + d, hs, hl);
-  const palettes = [
-    { label: "From this image", colors: imagePalette },
-    { label: "Complementary", colors: [hex, rot(0), hslToHex(h, hs, Math.min(hl + 0.22, 0.9)), rot(180), hslToHex(h + 180, hs, Math.max(hl - 0.2, 0.12))] },
-    { label: "Analogous", colors: [rot(-30), rot(-15), rot(0), rot(15), rot(30)] },
-    { label: "Triadic", colors: [rot(0), rot(120), rot(240)] },
-    { label: "Shades", colors: [0.92, 0.78, 0.6, 0.42, 0.26, 0.12].map((v) => hslToHex(h, hs, v)) },
   ];
 
   return (
@@ -533,11 +511,32 @@ function ColourPanel({
           </div>
         ))}
       </dl>
+    </aside>
+  );
+}
 
-      <h2 className="mb-3.5 mt-8 text-lg font-bold">Palette suggestions</h2>
-      <div className="flex flex-col gap-4">
+function PaletteSuggestions({ hex, imagePalette }: { hex: string; imagePalette: string[] }) {
+  const [h, s, l] = toHsl(hexToRgb(hex));
+  // Near-black, near-white and grey picks give muddy harmonies, so build those from a mid tone.
+  const hs = Math.max(s, 0.35);
+  const hl = Math.min(Math.max(l, 0.32), 0.68);
+  const rot = (d: number) => hslToHex(h + d, hs, hl);
+  const palettes = [
+    { label: "From this image", colors: imagePalette },
+    { label: "Complementary", colors: [hex, rot(0), hslToHex(h, hs, Math.min(hl + 0.22, 0.9)), rot(180), hslToHex(h + 180, hs, Math.max(hl - 0.2, 0.12))] },
+    { label: "Analogous", colors: [rot(-30), rot(-15), rot(0), rot(15), rot(30)] },
+    { label: "Triadic", colors: [rot(0), rot(120), rot(240)] },
+    { label: "Shades", colors: [0.92, 0.78, 0.6, 0.42, 0.26, 0.12].map((v) => hslToHex(h, hs, v)) },
+  ];
+
+  return (
+    <section aria-labelledby="palettes-heading">
+      <h2 id="palettes-heading" className="display mb-4 text-[1.9rem]">
+        Palette suggestions
+      </h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {palettes.map((p) => (
-          <div key={p.label}>
+          <div key={p.label} className="min-w-0">
             <p className="mb-1.5 text-[13px] text-graphite">{p.label}</p>
             <div className="flex h-11 overflow-hidden rounded-xl ring-1 ring-inset ring-black/10">
               {p.colors.map((c, i) => (
@@ -547,7 +546,7 @@ function ColourPanel({
           </div>
         ))}
       </div>
-    </aside>
+    </section>
   );
 }
 
@@ -563,10 +562,10 @@ function Swatch({ hex }: { hex: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1200);
       }}
-      className="flex-1 text-[11px] font-semibold focus-visible:z-10"
+      className="flex flex-1 items-center justify-center text-[11px] font-semibold focus-visible:z-10"
       style={{ background: hex, color: toHsl(hexToRgb(hex))[2] > 0.6 ? "#000" : "#fff" }}
     >
-      {copied ? "Copied" : ""}
+      {copied ? <Check size={14} strokeWidth={2.5} aria-hidden /> : null}
     </button>
   );
 }
@@ -577,13 +576,13 @@ function ExportMenu({ picks }: { picks: string[] }) {
   const json = JSON.stringify(picks, null, 2);
   return (
     <div className="flex flex-wrap gap-2.5">
-      <CopyButton value={css} label="Copy picks as CSS variables" className="h-11 rounded-xl bg-black px-5 font-semibold text-white">
+      <CopyButton value={css} label="Copy picks as CSS variables" className="h-11 rounded-xl bg-black px-5 text-[15px] font-semibold text-white">
         Copy CSS
       </CopyButton>
-      <CopyButton value={tailwind} label="Copy picks as a Tailwind theme" className="h-11 rounded-xl border border-black px-4 font-semibold">
+      <CopyButton value={tailwind} label="Copy picks as a Tailwind theme" className="h-11 rounded-xl border border-black px-4 text-[15px] font-semibold">
         Tailwind
       </CopyButton>
-      <CopyButton value={json} label="Copy picks as JSON" className="h-11 rounded-xl border border-black px-4 font-semibold">
+      <CopyButton value={json} label="Copy picks as JSON" className="h-11 rounded-xl border border-black px-4 text-[15px] font-semibold">
         JSON
       </CopyButton>
     </div>
