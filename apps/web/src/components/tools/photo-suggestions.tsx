@@ -160,7 +160,8 @@ export function PhotoSuggestions({ colors, onUse }: { colors: string[]; onUse?: 
                       </span>
                       <span className="text-graphite">{closeness(p.distance)}</span>
                       <a
-                        href={`${API_URL}/v1/photos/${p.id}/download`}
+                        href={`${API_URL}/v1/photos/${p.id}/download?${new URLSearchParams({ name: p.author })}`}
+                        download={`unsplash-${p.id}.jpg`}
                         className="ml-auto font-semibold underline underline-offset-2"
                         aria-label={`Download photo by ${p.author}`}
                       >

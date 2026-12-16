@@ -1,4 +1,6 @@
 import type { FastifyInstance } from "fastify";
+import { Readable } from "node:stream";
+import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { blurhashColors, hexToRgb, paletteDistance, rgbToHex, toHsl, unsplashColorFor, type UnsplashColor } from "@huefont/core";
 import { env } from "../env";
 import { ScanError } from "../net/safe-fetch";
@@ -175,12 +177,23 @@ export async function photoRoutes(app: FastifyInstance) {
   );
 }
 
+function downloadFilename(rawName: string | undefined, id: string, ext: string): string {
+  const slug = (rawName ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 50);
+  const base = slug && !slug.endsWith(id) ? `${slug}-${id}` : slug || `unsplash-${id}`;
+  return `${base}.${ext}`;
+}
+
 export async function photoDownloadRoute(app: FastifyInstance) {
   /**
    * GET /v1/photos/:id/download — Unsplash's terms require telling them when a photo is downloaded.
-   * This registers the download and sends the browser on to the full-size file.
+   * This registers the download and sends the browser the full-size file as an attachment.
    */
-  app.get<{ Params: { id: string } }>(
+  app.get<{ Params: { id: string }; Querystring: { name?: string } }>(
     "/v1/photos/:id/download",
     { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
     async (req, reply) => {
@@ -194,7 +207,25 @@ export async function photoDownloadRoute(app: FastifyInstance) {
       if (!res.ok) throw new ScanError("fetch_failed", "Couldn't get that photo from Unsplash.", 502);
       const { url } = (await res.json()) as { url?: string };
       if (!url || !url.startsWith("https://images.unsplash.com/")) throw new ScanError("fetch_failed", "Unsplash sent an unexpected link.", 502);
-      return reply.redirect(url);
+
+      const target = new URL(url);
+      if (target.hostname !== "images.unsplash.com") throw new ScanError("fetch_failed", "Unsplash sent an unexpected link.", 502);
+      const ext = (target.searchParams.get("fm") || "jpg").replace(/[^a-z0-9]/gi, "") || "jpg";
+      const filename = downloadFilename(req.query.name, id, ext);
+
+      // Unsplash's Imgix CDN returns Content-Disposition: attachment when `dl` is set.
+      if (!target.searchParams.has("s")) {
+        target.searchParams.set("dl", filename);
+        return reply.redirect(target.toString());
+      }
+
+      const fileRes = await fetch(target.toString(), { signal: AbortSignal.timeout(30_000) });
+      if (!fileRes.ok || !fileRes.body) throw new ScanError("fetch_failed", "Couldn't download that photo from Unsplash.", 502);
+      reply
+        .header("content-type", fileRes.headers.get("content-type") || "image/jpeg")
+        .header("content-disposition", `attachment; filename="${filename}"`)
+        .header("x-content-type-options", "nosniff");
+      return reply.send(Readable.fromWeb(fileRes.body as unknown as WebReadableStream));
     },
   );
 }

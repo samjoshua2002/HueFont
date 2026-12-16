@@ -349,35 +349,21 @@ export function ImageColours() {
             <p className="text-sm text-graphite">
               Click the image to pick a colour. Hold Shift to average the 9 × 9 pixels under the cursor.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="mr-1 text-sm font-semibold">Colours</span>
-              {picks.map((hex, i) => (
-                <button
-                  key={hex}
-                  type="button"
-                  onClick={() => setSelected(i)}
-                  aria-label={`Show ${hex}`}
-                  aria-pressed={i === selected}
-                  className={`size-11 rounded-xl ${i === selected ? "ring-2 ring-black ring-offset-2" : "ring-1 ring-inset ring-black/15"}`}
-                  style={{ background: hex }}
-                />
-              ))}
-              {picks.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPicks((p) => p.filter((_, i) => i !== selected));
-                    setSelected((s) => Math.max(0, s - 1));
-                  }}
-                  className="ml-1 text-sm text-graphite underline underline-offset-4 hover:text-black"
-                >
-                  Remove
-                </button>
-              )}
-            </div>
           </section>
 
-          {current && <ColourPanel hex={current} imagePalette={imagePalette} />}
+          {current && (
+            <ColourPanel
+              hex={current}
+              imagePalette={imagePalette}
+              picks={picks}
+              selected={selected}
+              onSelect={setSelected}
+              onRemove={() => {
+                setPicks((p) => p.filter((_, i) => i !== selected));
+                setSelected((s) => Math.max(0, s - 1));
+              }}
+            />
+          )}
         </div>
       )}
 
@@ -474,7 +460,21 @@ function ScanGlass({ hex, left, top }: { hex: string; left: number; top: number 
   );
 }
 
-function ColourPanel({ hex, imagePalette }: { hex: string; imagePalette: string[] }) {
+function ColourPanel({
+  hex,
+  imagePalette,
+  picks,
+  selected,
+  onSelect,
+  onRemove,
+}: {
+  hex: string;
+  imagePalette: string[];
+  picks: string[];
+  selected: number;
+  onSelect: (index: number) => void;
+  onRemove: () => void;
+}) {
   const rgb = hexToRgb(hex);
   const [h, s, l] = toHsl(rgb);
   const codes = [
@@ -497,6 +497,29 @@ function ColourPanel({ hex, imagePalette }: { hex: string; imagePalette: string[
 
   return (
     <aside aria-label="Picked colour" className="min-w-0 flex-[1_1_320px]">
+      <div className="mb-4 flex flex-wrap items-center gap-2.5">
+        <span className="mr-1 text-sm font-semibold">Colours</span>
+        {picks.map((c, i) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => onSelect(i)}
+            aria-label={`Show ${c}`}
+            aria-pressed={i === selected}
+            className={`size-11 rounded-xl ${i === selected ? "ring-2 ring-black ring-offset-2" : "ring-1 ring-inset ring-black/15"}`}
+            style={{ background: c }}
+          />
+        ))}
+        {picks.length > 1 && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="ml-1 text-sm text-graphite underline underline-offset-4 hover:text-black"
+          >
+            Remove
+          </button>
+        )}
+      </div>
       <div className="h-28 rounded-2xl ring-1 ring-inset ring-black/10" style={{ background: hex }} />
       <p className="display mt-4 font-mono text-3xl">{hex}</p>
       <dl className="mt-4 border-t border-black">
