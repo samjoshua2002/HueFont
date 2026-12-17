@@ -413,7 +413,7 @@ function Loupe({ canvasRef, hex, left, top }: { canvasRef: React.RefObject<HTMLC
  * on every visit, with its main colours read from its own pixels and marked where they appear.
  */
 function PreviewCard() {
-  const id = usePhoto(useTheme(), 2);
+  const id = usePhoto(useTheme(), 0);
   const [spots, setSpots] = useState<PaletteSpot[]>([]);
   const main = [...spots].sort((a, b) => saturationOf(b.hex) - saturationOf(a.hex))[0];
   return (

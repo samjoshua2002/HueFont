@@ -2,8 +2,8 @@
 
 import { ArrowUpRight, Pipette, ScanSearch } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { extractPalette, type Swatch } from "@/lib/accent";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { extractPalette, paletteStore, type Swatch } from "@/lib/accent";
 import { useTheme } from "@/components/fx/hero-backdrop";
 import { photoUrl, usePhoto } from "@/lib/photos";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
@@ -65,9 +65,7 @@ export function AboutTools() {
                   <span className="numeric text-xs text-graphite">H1 72px · Body 16px</span>
                 </div>
                 <div className="mt-4 flex h-8 overflow-hidden rounded-lg border border-black/15">
-                  {["#FAFAFA", "#D4D4D4", "#8F8F8F", "#3F3F46", "#09090B"].map((c, i) => (
-                    <span key={c} style={{ background: c, flexGrow: [4, 2, 1.5, 1.5, 3][i] }} />
-                  ))}
+                  <LiveStrip />
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-graphite">
                   {["Fonts & weights", "Type scale", "CSS / Tailwind", "Brand kit ZIP"].map((tag) => (
@@ -82,7 +80,7 @@ export function AboutTools() {
             <div className="mt-8">
               <Link
                 href="/style-scanner"
-                className="group inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                className="btn-accent group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
               >
                 <span>Open Style Scanner</span>
                 <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -122,7 +120,7 @@ export function AboutTools() {
             <div className="mt-8">
               <Link
                 href="/tools/image-colours"
-                className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-90"
+                className="btn-accent group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
               >
                 <span>Open Image Color Extractor</span>
                 <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -136,6 +134,19 @@ export function AboutTools() {
 }
 
 /** A random photo with the colours actually read from it: a new one on every visit. */
+/** The header photo's main colours as a strip, sized by how much of the photo each covers. */
+function LiveStrip() {
+  const swatches = useSyncExternalStore(paletteStore.subscribe, paletteStore.get, paletteStore.getServer).slice(0, 5);
+  const list = swatches.length ? swatches : ["#FAFAFA", "#D4D4D4", "#8F8F8F", "#3F3F46", "#09090B"].map((hex) => ({ hex, share: 20 }));
+  return (
+    <>
+      {list.map((c) => (
+        <span key={c.hex} className="transition-colors duration-700" style={{ background: c.hex, flexGrow: Math.max(1, c.share) }} />
+      ))}
+    </>
+  );
+}
+
 function PhotoSample() {
   const id = usePhoto(useTheme(), 3);
   const [swatches, setSwatches] = useState<Swatch[]>([]);

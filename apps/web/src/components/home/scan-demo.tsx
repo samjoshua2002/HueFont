@@ -2,12 +2,16 @@
 
 import { ArrowUpRight, Check, FolderArchive, Globe } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useAccentHex } from "@/lib/accent";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+
+/** Stands in for the page accent; swapped for the live colour when rendered. */
+const ACCENT = "accent";
 
 const DEMO_PALETTE = [
   { hex: "#F2F2F2", name: "Cream", share: 46 },
   { hex: "#111111", name: "Pine", share: 27 },
-  { hex: "#FF3326", name: "Roast", share: 11 },
+  { hex: ACCENT, name: "Roast", share: 11 },
   { hex: "#2B2B2B", name: "Ink", share: 9 },
   { hex: "#A3A3A3", name: "Oat", share: 7 },
 ];
@@ -19,7 +23,7 @@ const DEMO_BOXES: { kind: "type" | "color" | "logo"; left: number; top: number; 
   { kind: "color", left: 57, top: 14, w: 38, h: 50, label: "#111111", color: "#111111" },
   { kind: "type", left: 5.5, top: 47, w: 33, h: 8, label: "Body", detail: "Arial, 14px, 400" },
   { kind: "type", left: 5.5, top: 60, w: 21, h: 7, label: "Button", detail: "Arial, 14px, 400" },
-  { kind: "color", left: 36, top: 71, w: 27, h: 22, label: "#FF3326", color: "#FF3326" },
+  { kind: "color", left: 36, top: 71, w: 27, h: 22, label: ACCENT, color: ACCENT },
 ];
 
 const STEPS = [
@@ -40,7 +44,9 @@ const STEPS = [
   },
 ] as const;
 
-function DemoBox({ b }: { b: (typeof DEMO_BOXES)[number] }) {
+function DemoBox({ b: box }: { b: (typeof DEMO_BOXES)[number] }) {
+  const accent = useAccentHex();
+  const b = box.color === ACCENT ? { ...box, label: accent, color: accent } : box;
   const style = { left: `${b.left}%`, top: `${b.top}%`, width: `${b.w}%`, height: `${b.h}%` };
   if (b.kind === "color") {
     return (
@@ -85,18 +91,18 @@ function MockSite() {
           <p className="mt-[5%] max-w-[30ch] text-[1em] leading-relaxed opacity-80" style={{ fontFamily: "Arial, sans-serif" }}>
             Single-origin beans from growers we visit, shipped within 48 hours of roasting.
           </p>
-          <span className="mt-[6%] inline-block rounded-full bg-[#FF3326] px-[1.4em] py-[0.7em] text-[1em] text-white" style={{ fontFamily: "Arial, sans-serif" }}>
+          <span className="mt-[6%] inline-block rounded-full bg-signal px-[1.4em] py-[0.7em] text-[1em] text-white" style={{ fontFamily: "Arial, sans-serif" }}>
             Start a subscription
           </span>
         </div>
         <div className="relative aspect-[4/5] overflow-hidden rounded-[6%] bg-[#111111]">
-          <div className="absolute -right-[20%] bottom-[-10%] aspect-square w-[85%] rounded-full bg-[#FF3326]" />
+          <div className="absolute -right-[20%] bottom-[-10%] aspect-square w-[85%] rounded-full bg-signal" />
           <div className="absolute left-[12%] top-[14%] aspect-square w-[34%] rounded-full bg-[#A3A3A3]" />
         </div>
       </div>
       <div className="mt-[6%] grid grid-cols-3 gap-[3%] px-[6%]">
-        {["#A3A3A3", "#111111", "#FF3326"].map((c) => (
-          <div key={c} className="aspect-[4/3] rounded-[8%]" style={{ background: c }} />
+        {["#A3A3A3", "#111111", "var(--color-signal)"].map((c) => (
+          <div key={c} className="aspect-[4/3] rounded-[8%] transition-colors duration-700" style={{ background: c }} />
         ))}
       </div>
     </div>
@@ -104,6 +110,8 @@ function MockSite() {
 }
 
 export function ScanDemo() {
+  const accent = useAccentHex();
+  const palette = DEMO_PALETTE.map((c) => (c.hex === ACCENT ? { ...c, hex: accent } : c));
   const root = useRef<HTMLElement>(null);
   const [step, setStep] = useState(1);
   const [paused, setPaused] = useState(false);
@@ -243,12 +251,12 @@ export function ScanDemo() {
                   <div>
                     <p className="mb-2 text-xs text-graphite">Palette</p>
                     <div className="flex h-7 overflow-hidden rounded-md border border-black">
-                      {DEMO_PALETTE.map((c) => (
+                      {palette.map((c) => (
                         <span key={c.hex} style={{ background: c.hex, flexGrow: c.share }} />
                       ))}
                     </div>
                     <div className="numeric mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-graphite">
-                      {DEMO_PALETTE.slice(0, 3).map((c) => (
+                      {palette.slice(0, 3).map((c) => (
                         <span key={c.hex}>{c.hex}</span>
                       ))}
                     </div>

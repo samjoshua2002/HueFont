@@ -105,7 +105,7 @@ export function Features() {
             </div>
             <div className="fan flex h-24 items-end gap-2">
               {[100, 86, 72, 60, 48, 38, 30, 22].map((h, i) => (
-                <span key={h} className="fan-bar flex-1 rounded-t-md" style={{ height: `${h}%`, background: i === 3 ? "#FF3326" : `hsl(0 0% ${100 - i * 12}%)` }} />
+                <span key={h} className="fan-bar flex-1 rounded-t-md" style={{ height: `${h}%`, background: i === 3 ? "var(--color-signal)" : `hsl(0 0% ${100 - i * 12}%)` }} />
               ))}
             </div>
           </article>

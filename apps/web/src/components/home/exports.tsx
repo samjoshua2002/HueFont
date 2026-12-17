@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useAccentHex } from "@/lib/accent";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 const SAMPLES = {
@@ -42,6 +43,7 @@ const TABS: { key: keyof typeof SAMPLES; label: string; file: string }[] = [
 ];
 
 export function Exports() {
+  const accent = useAccentHex();
   const [tab, setTab] = useState<keyof typeof SAMPLES>("css");
   const codeRef = useRef<HTMLPreElement>(null);
 
@@ -89,7 +91,7 @@ export function Exports() {
             <span>Example from inspectbrand.com</span>
           </div>
           <pre ref={codeRef} className="min-h-[16rem] overflow-x-auto px-5 pb-6 pt-3 text-[0.9rem] leading-relaxed">
-            <code>{SAMPLES[tab]}</code>
+            <code>{SAMPLES[tab].replaceAll("#FF3326", accent)}</code>
           </pre>
         </div>
       </div>

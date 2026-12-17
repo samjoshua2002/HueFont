@@ -50,13 +50,10 @@ export function HeroBackdrop({ className = "", slot = 0 }: { className?: string;
           loaded === id ? "scale-[1.12] opacity-100" : "opacity-0"
         }`}
       />
-      {/* bg-black is the page colour in either theme inside .surface-dark. Phones get an extra wash: text covers more of the photo there. */}
-      <div className="absolute inset-0 bg-black/35 sm:hidden" />
-      <div
-        className={`absolute inset-0 bg-gradient-to-b ${
-          theme === "light" ? "from-black/55 via-black/40 to-black" : "from-black/50 via-black/40 to-black"
-        }`}
-      />
+      {/* An even, see-through layer of the page colour over the whole photo (bg-black is the page colour in
+          either theme inside .surface-dark), so text reads anywhere on it; then a fade into the page at the bottom. */}
+      <div className={`absolute inset-0 ${theme === "light" ? "bg-black/50 max-sm:bg-black/65" : "bg-black/45 max-sm:bg-black/60"}`} />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black to-transparent" />
     </div>
   );
 }

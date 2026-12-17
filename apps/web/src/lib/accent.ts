@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 /**
  * Pulls two accent colours out of a loaded photo and publishes them as CSS variables
  * (--accent-a, --accent-ink, --color-signal) on <html>, so `.btn-accent` buttons take a flat
@@ -21,7 +23,6 @@ function rgbToHsl(r: number, g: number, b: number): HSL {
 }
 
 const css = ([h, s, l]: HSL) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
-const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
 export function publishAccent(img: HTMLImageElement) {
   let data: Uint8ClampedArray;
@@ -54,21 +55,44 @@ export function publishAccent(img: HTMLImageElement) {
     .sort((a, b) => b.w - a.w);
   const root = document.documentElement.style;
   if (!ranked.length || ranked[0].w < 3) {
-    root.removeProperty("--accent-a");
-        root.removeProperty("--accent-ink");
-    root.removeProperty("--color-signal");
+    for (const p of ["--photo-accent", "--photo-ink", "--photo-accent-deep"]) root.removeProperty(p);
     return;
   }
 
   const first = ranked[0];
-  const sat = (s: number) => Math.min(0.9, Math.max(0.6, s));
-  const a: HSL = [first.h, sat(first.s), 0.52];
+  const sat = Math.min(0.9, Math.max(0.6, first.s));
 
-  root.setProperty("--accent-a", css(a));
-  root.setProperty("--color-signal", css(a));
-  // Yellows and greens stay light at this lightness; everything else reads best with white text.
-  const lightHue = (h: number) => h >= 45 && h <= 165;
-  root.setProperty("--accent-ink", lightHue(a[0]) ? "#000" : "#fff");
+  // globals.css picks one of these by theme. Each is the photo's own hue, as bright as it can be while
+  // still reading on that theme's page: on black for dark pages, on white for light pages.
+  const onDark = readableShade(first.h, sat, "#000", 0.56, +1);
+  const onLight = readableShade(first.h, sat, "#fff", 0.56, -1);
+  root.setProperty("--photo-accent", css(onDark));
+  root.setProperty("--photo-accent-deep", css(onLight));
+  // Text on the dark-page button: whichever of black or white contrasts more with the fill.
+  root.setProperty("--photo-ink", contrast(onDark, [0, 0, 0]) >= contrast(onDark, [0, 0, 1]) ? "#000" : "#fff");
+}
+
+/** Steps lightness from `from` (up or down) until the colour has 4.5:1 contrast with `page`. */
+function readableShade(h: number, s: number, page: "#000" | "#fff", from: number, dir: 1 | -1): HSL {
+  const bg: HSL = page === "#000" ? [0, 0, 0] : [0, 0, 1];
+  let l = from;
+  while (l > 0.15 && l < 0.9 && contrast([h, s, l], bg) < 4.5) l += dir * 0.01;
+  return [h, s, l];
+}
+
+function luminance([h, s, l]: HSL): number {
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(0) + 0.7152 * f(8) + 0.0722 * f(4);
+}
+
+function contrast(a: HSL, b: HSL): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
 }
 
 export type Swatch = { hex: string; share: number };
@@ -168,4 +192,29 @@ export function findSpots(img: HTMLImageElement, count = 6): Spot[] {
     taken.push({ x: best.x, y: best.y });
     return { hex: s.hex, left: (best.x / w) * 100, top: (best.y / h) * 100 };
   });
+}
+
+/**
+ * The page's current accent (--color-signal) as an upper-case hex, kept in step with the photo and the
+ * theme. For mock-ups and code samples that show a colour code; `fallback` is used before a photo loads.
+ */
+export function useAccentHex(fallback = "#FF3326"): string {
+  const [hex, setHex] = useState(fallback);
+  useEffect(() => {
+    const el = document.documentElement;
+    const ctx = document.createElement("canvas").getContext("2d");
+    const read = () => {
+      const v = getComputedStyle(el).getPropertyValue("--color-signal").trim();
+      if (!v || !ctx) return;
+      ctx.fillStyle = "#000";
+      ctx.fillStyle = v;
+      const out = String(ctx.fillStyle);
+      setHex(out.startsWith("#") ? out.toUpperCase() : fallback);
+    };
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(el, { attributes: true, attributeFilter: ["style", "data-theme"] });
+    return () => mo.disconnect();
+  }, [fallback]);
+  return hex;
 }

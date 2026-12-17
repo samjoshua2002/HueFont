@@ -131,7 +131,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
         <Link
           href="/style-scanner"
           onClick={clearCompletedScan}
-          className="shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white sm:px-4 sm:py-2"
+          className="shrink-0 whitespace-nowrap btn-accent rounded-full px-3.5 py-1.5 text-sm font-medium sm:px-4 sm:py-2"
         >
           New scan
         </Link>
@@ -157,7 +157,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
               <button
                 type="button"
                 onClick={leaveToHome}
-                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black hover:bg-white/90"
+                className="btn-accent rounded-full px-5 py-2.5 text-sm font-semibold"
               >
                 Go back to home page
               </button>

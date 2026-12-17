@@ -49,7 +49,7 @@ export function ContactForm() {
             setSubmitted(false);
             setMessage("");
           }}
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+          className="btn-accent mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
         >
           Send another message
         </button>
@@ -130,7 +130,7 @@ export function ContactForm() {
       <div className="mt-6">
         <button
           type="submit"
-          className="group inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="btn-accent group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
         >
           <span>Send message</span>
           <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -230,12 +230,14 @@
   plain ink colour of the theme; when the accent arrives they ease into it. Always a flat fill.
 */
 :root {
-  --accent-a: #fff;
-  --accent-ink: #000;
+  --accent-a: var(--photo-accent, #fff);
+  --accent-ink: var(--photo-ink, #000);
+  --color-signal: var(--photo-accent, #ff3326);
 }
 [data-theme="light"] {
-  --accent-a: #000;
+  --accent-a: var(--photo-accent-deep, #000);
   --accent-ink: #fff;
+  --color-signal: var(--photo-accent-deep, #ff3326);
 }
 .btn-accent {
   background-color: var(--accent-a);
