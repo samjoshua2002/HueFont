@@ -9,20 +9,20 @@ const SAMPLES = {
   --foreground: #111111;
   --muted: #666666;
   --border: #E5E5E5;
-  --accent: #2563EB;
+  --accent: #FF3326;
 }`,
   tailwind: `@theme {
   --color-background: #FAFAFA;
   --color-foreground: #111111;
   --color-muted: #666666;
   --color-border: #E5E5E5;
-  --color-accent: #2563EB;
+  --color-accent: #FF3326;
 }`,
   json: `{
   "background": { "hex": "#FAFAFA", "share": 0.63 },
   "foreground": { "hex": "#111111", "share": 0.08 },
   "muted":      { "hex": "#666666", "share": 0.28 },
-  "accent":     { "hex": "#2563EB", "share": 0.01 }
+  "accent":     { "hex": "#FF3326", "share": 0.01 }
 }`,
   type: `/* h1 */
 .h1 {

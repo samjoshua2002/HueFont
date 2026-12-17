@@ -27,7 +27,12 @@ export function AboutTools() {
     <section ref={root} id="tools" className="scroll-mt-20 bg-booth px-5 py-20 text-black sm:px-8 sm:py-28 lg:px-12 lg:py-32">
       <div className="mx-auto max-w-[1400px]">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
-          <h2 className="display min-w-0 text-[clamp(2.2rem,5.4vw,72px)]">Two focused tools. Zero sign-up.</h2>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-graphite">The tools</p>
+            <h2 className="display mt-5 text-[clamp(2.2rem,5.4vw,72px)]">
+              Two focused tools. Zero sign-up.
+            </h2>
+          </div>
           <p className="min-w-0 max-w-[46ch] text-base text-graphite sm:text-lg lg:justify-self-end">
             Inspect the typography and palette of any live website, or drop an image to pull every colour and harmony right in your browser.
           </p>
@@ -35,14 +40,14 @@ export function AboutTools() {
 
         <div className="tool-cards-grid mt-12 grid grid-cols-1 gap-6 sm:mt-16 lg:grid-cols-2">
           {/* Card 1: Style Scanner */}
-          <article className="tool-card flex flex-col justify-between rounded-3xl border border-black bg-white p-7 sm:p-10">
+          <article className="tool-card flex flex-col justify-between rounded-3xl border border-black bg-white p-7 transition-transform duration-500 hover:-translate-y-1 sm:p-10">
             <div>
               <div className="flex items-center justify-between gap-4">
                 <span className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-1 text-xs font-medium text-graphite">
                   <ScanSearch size={14} aria-hidden />
                   Website Extractor
                 </span>
-                <span className="text-xs font-medium text-graphite">Live Browser Scan</span>
+                <span className="text-xs font-medium text-graphite">Real browser scan</span>
               </div>
 
               <h3 className="display mt-6 text-[clamp(1.75rem,3vw,2.5rem)]">Style Scanner</h3>
@@ -83,14 +88,14 @@ export function AboutTools() {
           </article>
 
           {/* Card 2: Image Color Extractor */}
-          <article className="tool-card flex flex-col justify-between rounded-3xl border border-black bg-black p-7 text-white sm:p-10">
+          <article className="tool-card surface-dark flex flex-col justify-between rounded-3xl border border-black bg-black p-7 text-white transition-transform duration-500 hover:-translate-y-1 sm:p-10">
             <div>
               <div className="flex items-center justify-between gap-4">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/75">
                   <Pipette size={14} aria-hidden />
                   Browser Image Tool
                 </span>
-                <span className="text-xs font-medium text-white/60">Stays on Your Device</span>
+                <span className="text-xs font-medium text-white/60">Stays on your device</span>
               </div>
 
               <h3 className="display mt-6 text-[clamp(1.75rem,3vw,2.5rem)]">Image Color Extractor</h3>
@@ -102,15 +107,15 @@ export function AboutTools() {
               <div className="mt-7 rounded-2xl border border-white/15 bg-white/[0.04] p-5">
                 <div
                   className="relative h-24 overflow-hidden rounded-xl"
-                  style={{ background: "linear-gradient(120deg, #1B2A4A 0%, #3D5A80 30%, #EE6C4D 62%, #F4A261 84%, #F7D6BF 100%)" }}
+                  style={{ background: "linear-gradient(120deg, #0A0A0A 0%, #3A3A3A 30%, #FF3326 62%, #8F8F8F 84%, #C4C4C4 100%)" }}
                 >
-                  <span className="absolute left-[64%] top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#EE6C4D] shadow" />
+                  <span className="absolute left-[64%] top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-transparent shadow-[0_0_0_1px_rgba(0,0,0,.4)]" />
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/85 px-2.5 py-0.5 font-mono text-[11px] text-white">
-                    #EE6C4D
+                    #FF3326
                   </span>
                 </div>
                 <div className="mt-4 flex h-8 overflow-hidden rounded-lg">
-                  {["#1B2A4A", "#3D5A80", "#EE6C4D", "#F4A261", "#F7D6BF", "#98C1D9"].map((c) => (
+                  {["#0A0A0A", "#3A3A3A", "#FF3326", "#8F8F8F", "#C4C4C4", "#EDEDED"].map((c) => (
                     <span key={c} className="flex-1" style={{ background: c }} />
                   ))}
                 </div>

@@ -5,21 +5,21 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
 const DEMO_PALETTE = [
-  { hex: "#F4EBDD", name: "Cream", share: 46 },
-  { hex: "#1F3D2B", name: "Pine", share: 27 },
-  { hex: "#E4572E", name: "Roast", share: 11 },
+  { hex: "#F2F2F2", name: "Cream", share: 46 },
+  { hex: "#111111", name: "Pine", share: 27 },
+  { hex: "#FF3326", name: "Roast", share: 11 },
   { hex: "#2B2B2B", name: "Ink", share: 9 },
-  { hex: "#C9B79C", name: "Oat", share: 7 },
+  { hex: "#A3A3A3", name: "Oat", share: 7 },
 ];
 
 /** Inspector callouts shown over the rendered site in Step 2. */
 const DEMO_BOXES: { kind: "type" | "color" | "logo"; left: number; top: number; w: number; h: number; label: string; detail?: string; color?: string }[] = [
   { kind: "logo", left: 5, top: 3, w: 17, h: 6, label: "Logo", detail: "SVG" },
   { kind: "type", left: 5.5, top: 15, w: 47, h: 22, label: "H1", detail: "Georgia, 52px, 400" },
-  { kind: "color", left: 57, top: 14, w: 38, h: 50, label: "#1F3D2B", color: "#1F3D2B" },
+  { kind: "color", left: 57, top: 14, w: 38, h: 50, label: "#111111", color: "#111111" },
   { kind: "type", left: 5.5, top: 47, w: 33, h: 8, label: "Body", detail: "Arial, 14px, 400" },
   { kind: "type", left: 5.5, top: 60, w: 21, h: 7, label: "Button", detail: "Arial, 14px, 400" },
-  { kind: "color", left: 36, top: 71, w: 27, h: 22, label: "#E4572E", color: "#E4572E" },
+  { kind: "color", left: 36, top: 71, w: 27, h: 22, label: "#FF3326", color: "#FF3326" },
 ];
 
 const STEPS = [
@@ -67,9 +67,9 @@ function DemoBox({ b }: { b: (typeof DEMO_BOXES)[number] }) {
 /** A made-up coffee brand's homepage, rendered in full colour for the live inspector stage. */
 function MockSite() {
   return (
-    <div className="h-full w-full bg-[#F4EBDD] text-[#2B2B2B]" style={{ fontFamily: "Georgia, serif", fontSize: "1.45cqw" }}>
+    <div className="h-full w-full bg-[#F2F2F2] text-[#2B2B2B]" style={{ fontFamily: "Georgia, serif", fontSize: "1.45cqw" }}>
       <div className="flex items-center justify-between px-[6%] py-[3.5%] text-[1em]" style={{ fontFamily: "Arial, sans-serif" }}>
-        <span className="font-bold tracking-tight text-[#1F3D2B]" style={{ fontFamily: "Georgia, serif", fontSize: "1.5em" }}>
+        <span className="font-bold tracking-tight text-[#111111]" style={{ fontFamily: "Georgia, serif", fontSize: "1.5em" }}>
           Ember &amp; Oak
         </span>
         <span className="flex gap-[1.6em] opacity-80">
@@ -77,25 +77,25 @@ function MockSite() {
           <span>Subscriptions</span>
           <span>Visit</span>
         </span>
-        <span className="rounded-full bg-[#1F3D2B] px-[1.2em] py-[0.5em] text-[#F4EBDD]">Shop</span>
+        <span className="rounded-full bg-[#111111] px-[1.2em] py-[0.5em] text-[#F2F2F2]">Shop</span>
       </div>
       <div className="grid grid-cols-[1.2fr_1fr] gap-[5%] px-[6%] pt-[4%]">
         <div>
-          <p className="text-[3.6em] leading-[1.02] text-[#1F3D2B]">Roasted in small batches, every Tuesday.</p>
+          <p className="text-[3.6em] leading-[1.02] text-[#111111]">Roasted in small batches, every Tuesday.</p>
           <p className="mt-[5%] max-w-[30ch] text-[1em] leading-relaxed opacity-80" style={{ fontFamily: "Arial, sans-serif" }}>
             Single-origin beans from growers we visit, shipped within 48 hours of roasting.
           </p>
-          <span className="mt-[6%] inline-block rounded-full bg-[#E4572E] px-[1.4em] py-[0.7em] text-[1em] text-white" style={{ fontFamily: "Arial, sans-serif" }}>
+          <span className="mt-[6%] inline-block rounded-full bg-[#FF3326] px-[1.4em] py-[0.7em] text-[1em] text-white" style={{ fontFamily: "Arial, sans-serif" }}>
             Start a subscription
           </span>
         </div>
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[6%] bg-[#1F3D2B]">
-          <div className="absolute -right-[20%] bottom-[-10%] aspect-square w-[85%] rounded-full bg-[#E4572E]" />
-          <div className="absolute left-[12%] top-[14%] aspect-square w-[34%] rounded-full bg-[#C9B79C]" />
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[6%] bg-[#111111]">
+          <div className="absolute -right-[20%] bottom-[-10%] aspect-square w-[85%] rounded-full bg-[#FF3326]" />
+          <div className="absolute left-[12%] top-[14%] aspect-square w-[34%] rounded-full bg-[#A3A3A3]" />
         </div>
       </div>
       <div className="mt-[6%] grid grid-cols-3 gap-[3%] px-[6%]">
-        {["#C9B79C", "#1F3D2B", "#E4572E"].map((c) => (
+        {["#A3A3A3", "#111111", "#FF3326"].map((c) => (
           <div key={c} className="aspect-[4/3] rounded-[8%]" style={{ background: c }} />
         ))}
       </div>

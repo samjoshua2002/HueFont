@@ -13,6 +13,8 @@
   --color-ash: #8f8f8f;
   --color-rule: #c4c4c4;
   --color-well: #d6d6d6;
+  /* The one signal colour: live states, the active page, the scan line. Never a large fill. */
+  --color-signal: #ff3326;
 
   --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
 
@@ -53,8 +55,8 @@
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-ink);
-    color: var(--color-sheet);
+    background: var(--color-signal);
+    color: #fff;
   }
   :focus-visible {
     outline: 2px solid var(--color-ink);

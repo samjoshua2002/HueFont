@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { Check, Code2, Lock, Pipette, Search, Sparkles, Upload, X } from "lucide-react";
+import { Check, Search, Upload, X } from "lucide-react";
 import { deltaE, hexToRgb, hslToHex, quantize, rgbToHex, toCmyk, toHsl } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
 import { SideRays } from "@/components/fx/side-rays";
@@ -601,28 +601,103 @@ function ExportMenu({ picks }: { picks: string[] }) {
   );
 }
 
-const ABOUT_CARDS = [
+/** Sample colours used in the feature visuals. */
+const DEMO = ["#111111", "#333333", "#575757", "#808080", "#ababab", "#d4d4d4"];
+
+const ABOUT_CARDS: { title: string; body: string; visual: React.ReactNode }[] = [
   {
-    icon: Sparkles,
-    title: "6 main colours automatically",
-    body: "Uses median-cut quantization and perceptual colour spacing to isolate distinct primary and accent shades from any image.",
+    title: "Six main colours, found for you",
+    body: "Median-cut quantization and perceptual spacing pull out the distinct main and accent shades of any image.",
+    visual: <SixColoursVisual />,
   },
   {
-    icon: Pipette,
-    title: "11×11 pixel eyedropper loupe",
-    body: "Inspect individual pixels with keyboard or pointer precision, or hold Shift to average a 9×9 area under the cursor.",
+    title: "A pixel-sharp eyedropper",
+    body: "An 11×11 loupe follows your pointer or arrow keys. Hold Shift to average a 9×9 area instead of one pixel.",
+    visual: <LoupeVisual />,
   },
   {
-    icon: Code2,
-    title: "Every format & code export",
-    body: "Get HEX, RGB, HSL, and CMYK values on one click, plus ready-to-paste CSS variables, Tailwind @theme, and JSON.",
+    title: "Every format, ready to copy",
+    body: "HEX, RGB, HSL and CMYK in one click, plus CSS variables, a Tailwind @theme block and JSON.",
+    visual: <FormatsVisual />,
   },
   {
-    icon: Lock,
-    title: "100% private in your browser",
-    body: "Canvas sampling runs locally on your device—your photos, screenshots, and logos are never uploaded to a server.",
+    title: "Private to your browser",
+    body: "Sampling runs on your device. Your photos, screenshots and logos are never uploaded.",
+    visual: <PrivateVisual />,
   },
 ];
+
+function SixColoursVisual() {
+  return (
+    <div className="flex h-full items-end gap-1.5">
+      {DEMO.map((c, i) => (
+        <span key={c} className="flex-1 rounded-md" style={{ background: i === 3 ? "#FF3326" : c, height: `${[92, 70, 54, 80, 62, 100][i]}%` }} />
+      ))}
+    </div>
+  );
+}
+
+function LoupeVisual() {
+  const n = 11;
+  return (
+    <div className="flex h-full items-center justify-center">
+      <div className="grid aspect-square h-full gap-px overflow-hidden rounded-full border-2 border-black bg-black/10" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+        {Array.from({ length: n * n }, (_, i) => {
+          const x = i % n, y = Math.floor(i / n);
+          const centre = x === 5 && y === 5;
+          return (
+            <span
+              key={i}
+              className={centre ? "relative z-10 outline outline-2 outline-white ring-2 ring-black" : ""}
+              style={{ background: DEMO[Math.min(5, Math.floor((x + y) / 3.4))] }}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function FormatsVisual() {
+  const rows = [
+    ["HEX", "#FF3326"],
+    ["RGB", "255 51 38"],
+    ["HSL", "4° 100% 57%"],
+    ["CMYK", "0 80 85 0"],
+  ];
+  return (
+    <div className="flex h-full items-center gap-4">
+      <span className="h-full w-8 shrink-0 rounded-lg" style={{ background: "#FF3326" }} />
+      <dl className="grid min-w-0 flex-1 grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 whitespace-nowrap text-[12px]">
+        {rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="font-semibold text-black">{k}</dt>
+            <dd className="numeric text-graphite">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function PrivateVisual() {
+  return (
+    <div className="flex h-full items-center gap-4">
+      <div className="relative h-full flex-1 overflow-hidden rounded-xl border border-black/15 bg-white">
+        <div className="flex gap-1 border-b border-black/10 px-2.5 py-2">
+          <span className="size-1.5 rounded-full bg-black/20" />
+          <span className="size-1.5 rounded-full bg-black/20" />
+          <span className="size-1.5 rounded-full bg-black/20" />
+        </div>
+        <div className="absolute inset-x-3 bottom-3 top-8 rounded-md" style={{ background: `linear-gradient(135deg, ${DEMO[0]}, ${DEMO[1]} 45%, ${DEMO[3]} 75%, ${DEMO[5]})` }} />
+      </div>
+      <div className="shrink-0 text-right">
+        <p className="numeric text-[2rem] font-extrabold leading-none text-black">0 KB</p>
+        <p className="mt-1 text-xs text-graphite">sent to a server</p>
+      </div>
+    </div>
+  );
+}
 
 const HOW_STEPS = [
   ["01", "Drop, paste, or choose an image", "Load any PNG, JPG, WebP, or SVG up to 10 MB—or paste directly from your clipboard with Ctrl + V."],
@@ -647,20 +722,17 @@ function AboutImageTool() {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {ABOUT_CARDS.map((card) => {
-            const Icon = card.icon;
-            return (
-              <article key={card.title} className="flex flex-col justify-between rounded-3xl border border-black bg-white p-6 sm:p-7">
-                <div>
-                  <span className="inline-flex size-10 items-center justify-center rounded-xl border border-black/15 bg-booth/60 text-black">
-                    <Icon size={18} strokeWidth={1.8} aria-hidden />
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold tracking-tight text-black">{card.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-graphite">{card.body}</p>
-                </div>
-              </article>
-            );
-          })}
+          {ABOUT_CARDS.map((card) => (
+            <article key={card.title} className="flex flex-col overflow-hidden rounded-3xl border border-black bg-white">
+              <div aria-hidden className="h-36 border-b border-black/10 bg-booth/50 p-5">
+                {card.visual}
+              </div>
+              <div className="p-6">
+                <h3 className="text-lg font-semibold tracking-tight text-black">{card.title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-graphite">{card.body}</p>
+              </div>
+            </article>
+          ))}
         </div>
 
         <div className="mt-8 rounded-3xl border border-black bg-white p-6 sm:p-8">
