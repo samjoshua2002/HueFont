@@ -30,11 +30,21 @@ const TOOL_LINKS = [
 export function Nav({ children, solid = false }: { children?: React.ReactNode; solid?: boolean }) {
   const pathname = usePathname() ?? "/";
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
 
+  // Solid after the first few pixels; tucks away while scrolling down, returns on any scroll up.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 4);
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 240);
+        last = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -65,13 +75,17 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
   return (
     <header
       data-scrolled={isSolid ? "true" : "false"}
-      className={`group fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
-        isSolid
-          ? "pointer-events-auto border-b border-black/10 bg-white/90 text-black backdrop-blur-xl"
-          : "surface-dark pointer-events-none border-b border-transparent bg-transparent text-white"
-      }`}
+      className={`group pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${
+        hidden && !open ? "-translate-y-[130%]" : ""
+      } ${isSolid ? "" : "surface-dark"}`}
     >
-      <div className="pointer-events-auto relative z-10 mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
+      <div
+        className={`pointer-events-auto relative z-10 mx-auto flex max-w-[1400px] items-center justify-between gap-6 rounded-full border py-2 pl-5 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-6 ${
+          isSolid
+            ? "border-black/10 bg-white/80 text-black shadow-[0_10px_40px_-12px_rgba(0,0,0,0.25)] backdrop-blur-xl"
+            : "border-transparent bg-transparent text-white"
+        }`}
+      >
         <Logo />
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
@@ -83,12 +97,10 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
                   key={l.href}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[0.92rem] font-medium transition-colors ${
+                  className={`relative inline-flex items-center px-4 py-2 text-[0.92rem] font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1 after:h-[2px] after:origin-left after:transition-transform after:duration-300 ${
                     active
-                      ? "underline decoration-signal decoration-2 underline-offset-[10px]"
-                      : isSolid
-                        ? "text-black/65 hover:text-black"
-                        : "text-white/70 hover:text-white"
+                      ? "after:scale-x-100 after:bg-signal"
+                      : `after:scale-x-0 after:bg-current hover:after:scale-x-100 ${isSolid ? "text-black/60 hover:text-black" : "text-white/65 hover:text-white"}`
                   }`}
                 >
                   {l.label}

@@ -44,22 +44,22 @@ export function Features() {
   );
 
   return (
-    <section ref={root} id="features" className="scroll-mt-16 overflow-hidden bg-booth px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
+    <section ref={root} id="features" className="scroll-mt-16 overflow-hidden bg-booth px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
       <div className="mx-auto max-w-[1400px]">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
-          <h2 className="display min-w-0 text-[clamp(2.2rem,6vw,72px)]">One scan. The whole visual language.</h2>
+          <h2 className="display min-w-0 text-[clamp(2rem,4.4vw,56px)]">One scan. The whole visual language.</h2>
           <p className="min-w-0 max-w-[48ch] text-base text-graphite sm:text-lg lg:justify-self-end">
             Not a guess from the stylesheet. HueFont reads computed styles from the rendered page, so what you get is what visitors
             actually see.
           </p>
         </div>
 
-        <div className="feature-grid mt-12 grid grid-cols-1 gap-5 sm:mt-16 md:grid-cols-6">
+        <div className="feature-grid mt-10 grid grid-cols-1 gap-4 sm:mt-12 md:grid-cols-6">
           {/* Fonts */}
-          <article className="feature flex min-h-[20rem] min-w-0 flex-col justify-between rounded-3xl border border-black bg-white p-6 sm:min-h-[26rem] sm:p-8 md:col-span-4">
+          <article className="feature flex min-h-[15rem] min-w-0 flex-col justify-between gap-6 rounded-3xl border border-black bg-white p-6 sm:min-h-[17rem] sm:p-7 md:col-span-4">
             <div className="flex items-start justify-between gap-6">
               <div className="min-w-0">
-                <h3 className="text-2xl font-semibold">Fonts</h3>
+                <h3 className="text-xl font-semibold">Fonts</h3>
                 <p className="mt-2 max-w-[38ch] text-graphite">The typefaces that actually render, with every weight in use and a link to get them.</p>
               </div>
               <p className="hidden shrink-0 text-right text-sm text-graphite sm:block">
@@ -68,18 +68,18 @@ export function Features() {
                 self-hosted, system
               </p>
             </div>
-            <p className="breathe var-type overflow-hidden whitespace-nowrap text-[clamp(2.8rem,12vw,10rem)] leading-[0.9]" style={{ "--wght": 800 } as React.CSSProperties}>
+            <p className="breathe var-type overflow-hidden whitespace-nowrap text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.9]" style={{ "--wght": 800 } as React.CSSProperties}>
               Aa Gg Rr
             </p>
           </article>
 
           {/* Type scale */}
-          <article className="feature flex min-h-[20rem] min-w-0 flex-col justify-between rounded-3xl border border-black bg-white p-6 sm:min-h-[26rem] sm:p-8 md:col-span-2">
+          <article className="feature flex min-h-[15rem] min-w-0 flex-col justify-between gap-6 rounded-3xl border border-black bg-white p-6 sm:min-h-[17rem] sm:p-7 md:col-span-2">
             <div>
-              <h3 className="text-2xl font-semibold">Type scale</h3>
+              <h3 className="text-xl font-semibold">Type scale</h3>
               <p className="mt-2 text-graphite">Size, weight, line height and tracking for every heading, body text, link and button.</p>
             </div>
-            <ul className="ladder space-y-3">
+            <ul className="ladder space-y-2.5">
               {[
                 ["H1", 56, 800],
                 ["H2", 38, 700],
@@ -96,27 +96,27 @@ export function Features() {
           </article>
 
           {/* Colour */}
-          <article className="feature flex min-h-[20rem] min-w-0 flex-col justify-between rounded-3xl border border-black bg-black p-6 text-white sm:min-h-[24rem] sm:p-8 md:col-span-3">
+          <article className="feature flex min-h-[15rem] min-w-0 flex-col justify-between gap-6 rounded-3xl border border-black bg-black p-6 text-white sm:min-h-[17rem] sm:p-7 md:col-span-3">
             <div>
-              <h3 className="text-2xl font-semibold">Colour</h3>
+              <h3 className="text-xl font-semibold">Colour</h3>
               <p className="mt-2 max-w-[40ch] text-white/60">
                 Every colour ranked by how much of the page it covers, merged when two are near-identical, with the site's own variable names.
               </p>
             </div>
-            <div className="fan flex h-40 items-end gap-2">
+            <div className="fan flex h-24 items-end gap-2">
               {[100, 86, 72, 60, 48, 38, 30, 22].map((h, i) => (
-                <span key={h} className="fan-bar flex-1 rounded-t-md" style={{ height: `${h}%`, background: `hsl(0 0% ${100 - i * 12}%)` }} />
+                <span key={h} className="fan-bar flex-1 rounded-t-md" style={{ height: `${h}%`, background: i === 3 ? "#FF3326" : `hsl(0 0% ${100 - i * 12}%)` }} />
               ))}
             </div>
           </article>
 
           {/* Assets */}
-          <article className="feature flex min-h-[20rem] min-w-0 flex-col justify-between rounded-3xl border border-black bg-white p-6 sm:min-h-[24rem] sm:p-8 md:col-span-3">
+          <article className="feature flex min-h-[15rem] min-w-0 flex-col justify-between gap-6 rounded-3xl border border-black bg-white p-6 sm:min-h-[17rem] sm:p-7 md:col-span-3">
             <div>
-              <h3 className="text-2xl font-semibold">Assets</h3>
+              <h3 className="text-xl font-semibold">Assets</h3>
               <p className="mt-2 max-w-[40ch] text-graphite">Logos, inline SVGs, favicons, social images and photos. Pick what you need or take the whole kit as a ZIP.</p>
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-8 gap-1.5">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="checker flex aspect-square items-center justify-center rounded-lg border border-black/10">
                   <span

@@ -408,19 +408,19 @@ function Loupe({ canvasRef, hex, left, top }: { canvasRef: React.RefObject<HTMLC
 
 /** A still of the tool at work, so the empty page shows what you will get. */
 function PreviewCard() {
-  const colours = ["#1B2A4A", "#3D5A80", "#EE6C4D", "#F4A261", "#F7D6BF", "#98C1D9"];
+  const colours = ["#0A0A0A", "#3A3A3A", "#FF3326", "#8F8F8F", "#C4C4C4", "#EDEDED"];
   return (
     <div className="relative hidden lg:block" aria-hidden>
       <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/80 p-4 shadow-[var(--shadow-float)] backdrop-blur-md">
         <div
           className="relative aspect-[4/3] overflow-hidden rounded-2xl"
-          style={{ background: "linear-gradient(180deg,#98C1D9 0%,#F7D6BF 38%,#F4A261 52%,#EE6C4D 60%,#3D5A80 74%,#1B2A4A 100%)" }}
+          style={{ background: "linear-gradient(180deg,#EDEDED 0%,#C4C4C4 38%,#8F8F8F 52%,#FF3326 60%,#3A3A3A 74%,#0A0A0A 100%)" }}
         >
-          <span className="absolute left-[58%] top-[44%] grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[#F4A261] shadow-[0_0_0_1px_#000,0_12px_30px_rgba(0,0,0,.35)]">
+          <span className="absolute left-[58%] top-[44%] grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[#8F8F8F] shadow-[0_0_0_1px_#000,0_12px_30px_rgba(0,0,0,.35)]">
             <Search size={24} strokeWidth={2.4} className="text-white" />
           </span>
           <span className="absolute left-[58%] top-[44%] mt-14 -translate-x-1/2 rounded-full bg-black px-2.5 py-1 font-mono text-[13px] text-white">
-            #F4A261
+            #8F8F8F
           </span>
           {[["22%", "14%"], ["70%", "30%"], ["30%", "60%"], ["80%", "82%"]].map(([l, t]) => (
             <span key={l + t} className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white" style={{ left: l, top: t }} />
