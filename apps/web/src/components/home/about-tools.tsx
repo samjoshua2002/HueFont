@@ -1,0 +1,141 @@
+"use client";
+
+import { ArrowUpRight, Pipette, ScanSearch } from "lucide-react";
+import Link from "next/link";
+import { useRef } from "react";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+
+export function AboutTools() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.from(".tool-card", {
+        y: 40,
+        opacity: 0,
+        duration: 1,
+        ease: "expo.out",
+        stagger: 0.14,
+        scrollTrigger: { trigger: ".tool-cards-grid", start: "top 82%" },
+      });
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} id="tools" className="scroll-mt-20 bg-booth px-5 py-20 text-black sm:px-8 sm:py-28 lg:px-12 lg:py-32">
+      <div className="mx-auto max-w-[1400px]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+          <h2 className="display min-w-0 text-[clamp(2.2rem,5.4vw,72px)]">Two focused tools. Zero sign-up.</h2>
+          <p className="min-w-0 max-w-[46ch] text-base text-graphite sm:text-lg lg:justify-self-end">
+            Inspect the typography and palette of any live website, or drop an image to pull every colour and harmony right in your browser.
+          </p>
+        </div>
+
+        <div className="tool-cards-grid mt-12 grid grid-cols-1 gap-6 sm:mt-16 lg:grid-cols-2">
+          {/* Card 1: Style Scanner */}
+          <article className="tool-card flex flex-col justify-between rounded-3xl border border-black bg-white p-7 sm:p-10">
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-1 text-xs font-medium text-graphite">
+                  <ScanSearch size={14} aria-hidden />
+                  Website Extractor
+                </span>
+                <span className="text-xs font-medium text-graphite">Live Browser Scan</span>
+              </div>
+
+              <h3 className="display mt-6 text-[clamp(1.75rem,3vw,2.5rem)]">Style Scanner</h3>
+              <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-graphite">
+                Paste any public website URL. HueFont renders the page in a real browser and reads computed fonts, type scale, area-weighted colours, logos, and SVGs—ready to download as a brand kit ZIP.
+              </p>
+
+              {/* Preview Box */}
+              <div className="mt-7 rounded-2xl border border-black/15 bg-booth/45 p-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-3xl font-extrabold tracking-tight sm:text-4xl">Aa Gg Rr</span>
+                  <span className="numeric text-xs text-graphite">H1 72px · Body 16px</span>
+                </div>
+                <div className="mt-4 flex h-8 overflow-hidden rounded-lg border border-black/15">
+                  {["#FAFAFA", "#D4D4D4", "#8F8F8F", "#3F3F46", "#09090B"].map((c, i) => (
+                    <span key={c} style={{ background: c, flexGrow: [4, 2, 1.5, 1.5, 3][i] }} />
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-graphite">
+                  {["Fonts & weights", "Type scale", "CSS / Tailwind", "Brand kit ZIP"].map((tag) => (
+                    <span key={tag} className="rounded-full border border-black/15 bg-white px-3 py-1">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <Link
+                href="/style-scanner"
+                className="group inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                <span>Open Style Scanner</span>
+                <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
+          </article>
+
+          {/* Card 2: Image Color Extractor */}
+          <article className="tool-card flex flex-col justify-between rounded-3xl border border-black bg-black p-7 text-white sm:p-10">
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/75">
+                  <Pipette size={14} aria-hidden />
+                  Browser Image Tool
+                </span>
+                <span className="text-xs font-medium text-white/60">Stays on Your Device</span>
+              </div>
+
+              <h3 className="display mt-6 text-[clamp(1.75rem,3vw,2.5rem)]">Image Color Extractor</h3>
+              <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-white/65">
+                Drop, paste, or choose any PNG, JPG, WebP, or SVG. HueFont finds its main colours, gives you a magnified pixel eyedropper, HEX/RGB/HSL/CMYK codes, colour harmonies, and matching photos.
+              </p>
+
+              {/* Preview Box */}
+              <div className="mt-7 rounded-2xl border border-white/15 bg-white/[0.04] p-5">
+                <div
+                  className="relative h-24 overflow-hidden rounded-xl"
+                  style={{ background: "linear-gradient(120deg, #1B2A4A 0%, #3D5A80 30%, #EE6C4D 62%, #F4A261 84%, #F7D6BF 100%)" }}
+                >
+                  <span className="absolute left-[64%] top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#EE6C4D] shadow" />
+                  <span className="absolute bottom-2 right-2 rounded-full bg-black/85 px-2.5 py-0.5 font-mono text-[11px] text-white">
+                    #EE6C4D
+                  </span>
+                </div>
+                <div className="mt-4 flex h-8 overflow-hidden rounded-lg">
+                  {["#1B2A4A", "#3D5A80", "#EE6C4D", "#F4A261", "#F7D6BF", "#98C1D9"].map((c) => (
+                    <span key={c} className="flex-1" style={{ background: c }} />
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-white/75">
+                  {["Eyedropper loupe", "HEX / RGB / HSL / CMYK", "Harmonies", "CSS & JSON"].map((tag) => (
+                    <span key={tag} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <Link
+                href="/tools/image-colours"
+                className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-90"
+              >
+                <span>Open Image Color Extractor</span>
+                <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}

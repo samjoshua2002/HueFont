@@ -47,7 +47,7 @@ export function Features() {
     <section ref={root} id="features" className="scroll-mt-16 overflow-hidden bg-booth px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
       <div className="mx-auto max-w-[1400px]">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
-          <h2 className="display min-w-0 text-[clamp(2.2rem,6vw,5.8rem)]">One scan. The whole visual language.</h2>
+          <h2 className="display min-w-0 text-[clamp(2.2rem,6vw,72px)]">One scan. The whole visual language.</h2>
           <p className="min-w-0 max-w-[48ch] text-base text-graphite sm:text-lg lg:justify-self-end">
             Not a guess from the stylesheet. HueFont reads computed styles from the rendered page, so what you get is what visitors
             actually see.

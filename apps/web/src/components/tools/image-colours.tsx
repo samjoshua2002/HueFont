@@ -6,6 +6,8 @@ import { Check, Search, Upload, X } from "lucide-react";
 import { deltaE, hexToRgb, hslToHex, quantize, rgbToHex, toCmyk, toHsl } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
 import { SideRays } from "@/components/fx/side-rays";
+import { CtaFooter } from "@/components/site/footer";
+import { Nav } from "@/components/site/nav";
 import { PhotoSuggestions } from "./photo-suggestions";
 
 const MAX_SIDE = 1600;
@@ -212,17 +214,19 @@ export function ImageColours() {
 
   if (!image) {
     return (
-      <main
-        {...getRootProps()}
-        className="relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white"
-      >
-        <input {...getInputProps()} aria-label="Choose an image" />
-        <SideRays intensity={0.95} />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
+      <>
+        <Nav />
+        <main
+          {...getRootProps()}
+          className="relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white"
+        >
+          <input {...getInputProps()} aria-label="Choose an image" />
+          <SideRays intensity={0.95} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
 
-        <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:px-12 lg:py-24">
-          <div className="min-w-0">
-            <h1 className="display text-[clamp(2.35rem,5.4vw,88px)] leading-[0.98]">Every colour in any image.</h1>
+          <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-12 px-5 pb-16 pt-28 sm:px-8 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:px-12 lg:py-24">
+            <div className="min-w-0">
+              <h1 className="display text-[clamp(2.35rem,5.4vw,72px)] leading-[0.98]">Every colour in any image.</h1>
             <p className="mt-6 max-w-[42ch] text-[16px] leading-relaxed text-white/65 sm:text-[20px]">
               Drop in a photo, screenshot or logo. HueFont finds its six main colours, gives you every code, and shows
               palettes and free photos that match.
@@ -256,15 +260,19 @@ export function ImageColours() {
             )}
           </div>
 
-          <PreviewCard />
-        </div>
-      </main>
+            <PreviewCard />
+          </div>
+        </main>
+        <CtaFooter showCta={false} />
+      </>
     );
   }
 
 
   return (
-    <main className="flex flex-col gap-8 px-5 pb-20 pt-8 sm:px-8 lg:px-14 lg:pt-10" {...getRootProps()}>
+    <>
+      <Nav solid />
+      <main className="mx-auto flex max-w-[1400px] flex-col gap-8 px-5 pb-20 pt-24 sm:px-8 sm:pt-28 lg:px-12" {...getRootProps()}>
       <input {...getInputProps()} aria-label="Choose an image" />
       <h1 className="sr-only">Image colours</h1>
 
@@ -368,6 +376,8 @@ export function ImageColours() {
         />
       )}
     </main>
+    <CtaFooter showCta={false} />
+    </>
   );
 }
 

@@ -56,7 +56,7 @@ export function Exports() {
     <section id="exports" className="scroll-mt-16 overflow-hidden bg-black px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12 lg:py-36">
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 sm:gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
         <div className="min-w-0">
-          <h2 className="display text-[clamp(2.2rem,5.5vw,5.2rem)]">Paste it straight into your project.</h2>
+          <h2 className="display text-[clamp(2.2rem,5.5vw,72px)]">Paste it straight into your project.</h2>
           <p className="mt-6 max-w-[44ch] text-base text-white/65 sm:text-lg">
             Palettes keep the site's own variable names when it has them. Every brand kit ZIP includes all of these files, plus logos and favicons
             in tidy folders.

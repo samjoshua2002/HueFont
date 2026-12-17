@@ -6,7 +6,6 @@ import { LogoMark } from "@/components/brand/logo";
 import { SideRays } from "@/components/fx/side-rays";
 import { UrlForm } from "@/components/url-form";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
-import { handleHashLinkClick } from "@/lib/smooth-scroll";
 
 /** Closing call to action and footer. The giant wordmark shifts weight across its halves as it scrolls in. */
 export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
@@ -35,7 +34,7 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
         <>
           <SideRays intensity={0.85} />
           <div className="relative mx-auto max-w-[1400px] px-5 pb-14 pt-20 sm:px-8 sm:pb-16 sm:pt-28 lg:px-12 lg:pt-32">
-            <h2 className="display max-w-[14ch] text-[clamp(2.2rem,6.5vw,6.4rem)]">See what your favourite site is made of.</h2>
+            <h2 className="display max-w-[14ch] text-[clamp(2.2rem,6.5vw,72px)]">See what your favourite site is made of.</h2>
             <div className="mt-8 max-w-[44rem] sm:mt-10">
               <UrlForm tone="dark" />
             </div>
@@ -46,13 +45,16 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       <div className="relative mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-6 border-t border-white/15 px-5 py-8 text-sm text-white/60 sm:px-8 lg:px-12">
         <div className="flex items-center gap-3">
           <LogoMark size={22} className="text-white" />
-          <span>Fonts and colours from any website.</span>
+          <span>Style Scanner and Image Color Extractor.</span>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-6">
-          <Link href="/#features" onClick={(e) => handleHashLinkClick(e, "/#features")} className="hover:text-white">
-            Features
+          <Link href="/style-scanner" className="hover:text-white">
+            Style Scanner
           </Link>
-          <Link href="/#faq" onClick={(e) => handleHashLinkClick(e, "/#faq")} className="hover:text-white">
+          <Link href="/tools/image-colours" className="hover:text-white">
+            Image Color Extractor
+          </Link>
+          <Link href="/#faq" className="hover:text-white">
             FAQ
           </Link>
           <Link href="/privacy" className="hover:text-white">

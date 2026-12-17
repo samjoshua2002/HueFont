@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         <SideRays intensity={0.9} />
         <div className="relative mx-auto max-w-[1400px] px-5 pb-16 pt-32 sm:px-8 lg:px-12 lg:pt-40">
           <p className="text-sm text-white/50">Legal</p>
-          <h1 className="display mt-3 text-[clamp(2.6rem,6vw,5.5rem)]">Privacy Policy</h1>
+          <h1 className="display mt-3 text-[clamp(2.6rem,6vw,72px)]">Privacy Policy</h1>
           <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-white/65 sm:text-lg">
             HueFont inspects public web pages on demand without accounts, tracking cookies, or personal profiles.
           </p>

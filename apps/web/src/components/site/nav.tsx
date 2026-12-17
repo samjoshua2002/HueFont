@@ -1,24 +1,29 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
-import { handleHashLinkClick } from "@/lib/smooth-scroll";
 
-const LINKS = [
-  { href: "/#features", label: "Features" },
-  { href: "/#how", label: "How it works" },
-  { href: "/#exports", label: "Exports" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/tools/image-colours", label: "Tools", mobileOnly: true },
+const TOOL_LINKS = [
+  { href: "/style-scanner", label: "Style Scanner", match: (p: string) => p.startsWith("/style-scanner") || p.startsWith("/inspect") },
+  {
+    href: "/tools/image-colours",
+    label: "Image Color Extractor",
+    match: (p: string) => p.startsWith("/tools/image-colours") || p.startsWith("/image-color-extractor"),
+  },
 ];
 
 /**
- * Fixed navigation: transparent with white text at the top over dark heroes,
- * then fills with a solid white background once the page is scrolled.
+ * Fixed top navigation containing the HueFont logo and the two core tools
+ * (Style Scanner & Image Color Extractor). Transparent with white text over
+ * dark heroes, and solid white with black text on scroll or when `solid` is true.
  */
-export function Nav({ children }: { children?: React.ReactNode }) {
+export function Nav({ children, solid = false }: { children?: React.ReactNode; solid?: boolean }) {
+  const pathname = usePathname() ?? "/";
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -27,31 +32,90 @@ export function Nav({ children }: { children?: React.ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const isSolid = solid || scrolled;
+
   return (
     <header
-      data-scrolled={scrolled ? "true" : "false"}
-      className={`group fixed inset-x-0 top-0 z-50 lg:left-[260px] transition-colors duration-200 ${
-        scrolled
-          ? "pointer-events-auto border-b border-black/10 bg-white text-black"
+      data-scrolled={isSolid ? "true" : "false"}
+      className={`group fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+        isSolid
+          ? "pointer-events-auto border-b border-black/10 bg-white/95 text-black backdrop-blur-md"
           : "pointer-events-none border-b border-transparent bg-transparent text-white"
       }`}
     >
-      <div className="pointer-events-auto flex items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
-        <Logo className="lg:invisible" />
-        <nav aria-label="Main" className="hidden items-center gap-7 text-[0.95rem] md:flex">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={(e) => handleHashLinkClick(e, l.href)}
-              className={`opacity-80 transition-opacity hover:opacity-100 ${"mobileOnly" in l ? "lg:hidden" : ""}`}
-            >
-              {l.label}
-            </Link>
-          ))}
+      <div className="pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
+        <Logo />
+
+        <nav aria-label="Main" className="hidden items-center gap-2 md:flex">
+          {TOOL_LINKS.map((l) => {
+            const active = l.match(pathname);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full px-4 py-1.5 text-[0.92rem] font-medium transition-colors ${
+                  active
+                    ? isSolid
+                      ? "bg-black text-white"
+                      : "bg-white text-black"
+                    : isSolid
+                      ? "text-black/75 hover:bg-black/5 hover:text-black"
+                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
         </nav>
-        {children && <div className="flex shrink-0 items-center gap-3">{children}</div>}
+
+        <div className="flex shrink-0 items-center gap-3">
+          {children}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex size-9 items-center justify-center rounded-full border border-current/25 md:hidden"
+          >
+            {mobileOpen ? <X size={16} /> : <Menu size={16} />}
+          </button>
+        </div>
       </div>
+
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className={`pointer-events-auto border-t px-5 py-4 md:hidden ${
+            isSolid ? "border-black/10 bg-white text-black" : "border-white/15 bg-black/95 text-white backdrop-blur-md"
+          }`}
+        >
+          <ul className="flex flex-col gap-2 text-sm font-medium">
+            {TOOL_LINKS.map((l) => {
+              const active = l.match(pathname);
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`block rounded-xl px-3.5 py-2.5 ${
+                      active
+                        ? isSolid
+                          ? "bg-black text-white"
+                          : "bg-white text-black"
+                        : "opacity-85 hover:opacity-100"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }
