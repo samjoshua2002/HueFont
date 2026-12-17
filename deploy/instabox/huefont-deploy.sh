@@ -50,6 +50,7 @@ start_container() {
     --restart unless-stopped \
     --init \
     --shm-size 1g \
+    --tmpfs /tmp:size=1g \
     --memory 5g \
     --env-file "$ENV_FILE" \
     -p "127.0.0.1:$HOST_PORT:10000" \
@@ -79,7 +80,11 @@ start_container "$image"
 if healthy 45; then
   log "live: ${commit:0:7}"
   docker tag "$image" huefont-api:current
-  docker image prune -f --filter "label=huefont.source" --filter "until=72h" >/dev/null 2>&1 || true
+  # Each image is ~3.8 GB on a 16 GB disk: keep only the live one (plus "current"), and drop the build cache.
+  for old in $(docker images huefont-api --format "{{.Tag}}" | grep -vxE "current|$source_hash"); do
+    docker rmi "huefont-api:$old" >/dev/null 2>&1 || true
+  done
+  docker builder prune -f --filter "until=1h" >/dev/null 2>&1 || true
 else
   log "new build failed its health check"
   docker logs --tail 40 "$NAME" 2>&1 | sed 's/^/  /' || true
