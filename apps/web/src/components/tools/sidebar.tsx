@@ -26,7 +26,7 @@ export function ToolsSidebar({ mobile = true }: { mobile?: boolean }) {
   return (
     <nav
       aria-label="Tools"
-      className={`${mobile ? "flex" : "hidden lg:flex"} flex-col gap-4 bg-black px-4 py-4 text-white lg:sticky lg:top-0 lg:z-[55] lg:h-dvh lg:gap-8 lg:overflow-y-auto lg:px-5 lg:py-7`}
+      className={`${mobile ? "flex" : "hidden lg:flex"} surface-dark flex-col gap-4 bg-black px-4 py-4 text-white lg:sticky lg:top-0 lg:z-[55] lg:h-dvh lg:gap-8 lg:overflow-y-auto lg:px-5 lg:py-7`}
     >
       <Link href="/" aria-label="HueFont home" className="inline-flex items-center gap-2.5 px-2">
         <LogoMark className="text-white" />

@@ -40,7 +40,7 @@ export default function TermsPage() {
         </Link>
       </Nav>
 
-      <header className="relative isolate overflow-hidden bg-black text-white">
+      <header className="surface-dark relative isolate overflow-hidden bg-black text-white">
         <SideRays intensity={0.9} />
         <div className="relative mx-auto max-w-[1400px] px-5 pb-16 pt-32 sm:px-8 lg:px-12 lg:pt-40">
           <p className="text-sm text-white/50">Legal</p>

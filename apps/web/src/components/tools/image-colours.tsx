@@ -218,7 +218,7 @@ export function ImageColours() {
         <Nav />
         <main
           {...getRootProps()}
-          className="relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white"
+          className="surface-dark relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white"
         >
           <input {...getInputProps()} aria-label="Choose an image" />
           <SideRays intensity={0.95} />

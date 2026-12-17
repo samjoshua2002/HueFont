@@ -28,7 +28,7 @@ export function Hero() {
   );
 
   return (
-    <section ref={root} id="inspect" className="relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white">
+    <section ref={root} id="inspect" className="surface-dark relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white">
       <SideRays intensity={0.95} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
 

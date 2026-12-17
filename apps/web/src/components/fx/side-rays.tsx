@@ -158,5 +158,5 @@ export function SideRays({ className = "", intensity = 1 }: { className?: string
     };
   }, [intensity]);
 
-  return <canvas ref={canvasRef} aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} />;
+  return <canvas ref={canvasRef} data-rays aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} />;
 }

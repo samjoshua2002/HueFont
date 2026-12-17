@@ -195,3 +195,20 @@
     transition: none;
   }
 }
+
+/*
+  Light theme. Most of the site is built from black and white, so instead of restyling every
+  component, the dark areas (marked .surface-dark) swap the two tokens inside themselves:
+  their black backgrounds turn white and their white text turns black. White sections stay as they are.
+*/
+[data-theme="light"] .surface-dark {
+  --color-black: #fff;
+  --color-white: #000;
+  --color-neutral-950: #f4f4f4;
+  color-scheme: light;
+}
+/* The light rays are white beams on black; inverted they read as soft grey beams on white. */
+[data-theme="light"] .surface-dark canvas[data-rays] {
+  filter: invert(1);
+  opacity: 0.55;
+}

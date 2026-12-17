@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "./theme-toggle";
 
 const TOOL_LINKS = [
   { href: "/style-scanner", label: "Style Scanner", match: (p: string) => p.startsWith("/style-scanner") || p.startsWith("/inspect") },
@@ -40,7 +41,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
       className={`group fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
         isSolid
           ? "pointer-events-auto border-b border-black/10 bg-white/95 text-black backdrop-blur-md"
-          : "pointer-events-none border-b border-transparent bg-transparent text-white"
+          : "surface-dark pointer-events-none border-b border-transparent bg-transparent text-white"
       }`}
     >
       <div className="pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
@@ -73,6 +74,8 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
 
           {children}
 
+          <ThemeToggle />
+
           <Link
             href="/contact"
             aria-current={pathname === "/contact" ? "page" : undefined}
@@ -99,7 +102,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
         <nav
           aria-label="Mobile navigation"
           className={`pointer-events-auto border-t px-5 py-4 md:hidden ${
-            isSolid ? "border-black/10 bg-white text-black" : "border-white/15 bg-black/95 text-white backdrop-blur-md"
+            isSolid ? "border-black/10 bg-white text-black" : "surface-dark border-white/15 bg-black/95 text-white backdrop-blur-md"
           }`}
         >
           <ul className="flex flex-col gap-2 text-sm font-medium">

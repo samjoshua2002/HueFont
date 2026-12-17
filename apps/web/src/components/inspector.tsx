@@ -231,7 +231,7 @@ function Scanning({
   );
 
   return (
-    <main ref={root} className="relative isolate overflow-hidden bg-black text-white">
+    <main ref={root} className="surface-dark relative isolate overflow-hidden bg-black text-white">
       <SideRays intensity={0.95} />
       <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 gap-x-16 gap-y-10 px-5 pb-20 pt-24 sm:px-10 sm:gap-y-12 sm:pb-24 sm:pt-28 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:px-20 lg:pt-36 xl:px-28">
         <ScanPreview

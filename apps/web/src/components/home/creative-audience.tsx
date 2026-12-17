@@ -31,7 +31,7 @@ const AUDIENCES = [
 
 export function CreativeAudience() {
   return (
-    <section className="bg-black px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12 lg:py-32">
+    <section className="surface-dark bg-black px-5 py-20 text-white sm:px-8 sm:py-28 lg:px-12 lg:py-32">
       <div className="mx-auto max-w-[1400px]">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
           <h2 className="display min-w-0 text-[clamp(2.2rem,5.4vw,72px)]">
