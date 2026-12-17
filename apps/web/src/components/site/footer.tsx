@@ -35,7 +35,7 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
         <>
           <SideRays intensity={0.85} />
           <div className="relative mx-auto max-w-[1400px] px-5 pb-14 pt-20 sm:px-8 sm:pb-16 sm:pt-28 lg:px-12 lg:pt-32">
-            <h2 className="display max-w-[14ch] text-[clamp(2.2rem,6.5vw,6.4rem)]">See what your favourite site is made of.</h2>
+            <h2 className="display max-w-[14ch] text-[clamp(2.2rem,6.5vw,72px)]">See what your favourite site is made of.</h2>
             <div className="mt-8 max-w-[44rem] sm:mt-10">
               <UrlForm tone="dark" />
             </div>

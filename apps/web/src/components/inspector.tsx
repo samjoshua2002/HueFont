@@ -244,7 +244,7 @@ function Scanning({
         />
 
         <div aria-live="polite" className="min-w-0">
-          <h1 className="scan-host display break-words text-[clamp(2.1rem,5.6vw,5.4rem)]">{host}</h1>
+          <h1 className="scan-host display break-words text-[clamp(2.1rem,5.6vw,72px)]">{host}</h1>
 
           <div className="mt-5">
             <p className={`flex items-center gap-3 ${failed ? "text-white" : "text-white/70"}`}>

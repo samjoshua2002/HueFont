@@ -147,7 +147,7 @@ export function ScanDemo() {
     <section ref={root} id="how" className="scroll-mt-16 overflow-x-clip bg-white px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
       <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] lg:items-center lg:gap-14">
         <div className="min-w-0">
-          <h2 className="display text-[clamp(2.2rem,5vw,4.8rem)]">How a scan works</h2>
+          <h2 className="display text-[clamp(2.2rem,5vw,72px)]">How a scan works</h2>
           <ol className="relative mt-8 space-y-3 sm:mt-10 sm:space-y-4">
             {STEPS.map((s, i) => {
               const active = step === i;
