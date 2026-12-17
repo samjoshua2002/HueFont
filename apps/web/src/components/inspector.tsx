@@ -129,7 +129,7 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
     <>
       <Nav>
         <Link
-          href="/"
+          href="/style-scanner"
           onClick={clearCompletedScan}
           className="shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white sm:px-4 sm:py-2"
         >
@@ -273,7 +273,7 @@ function Scanning({
                 <button type="button" onClick={onRetry} className="rounded-full bg-white px-6 py-3 font-semibold text-black">
                   Try again
                 </button>
-                <Link href="/" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+                <Link href="/style-scanner" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
                   Scan a different site
                 </Link>
               </div>

@@ -17,6 +17,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function InspectPage({ searchParams }: Props) {
   const { url } = await searchParams;
-  if (!url) redirect("/");
+  if (!url) redirect("/style-scanner");
   return <Inspector key={url} url={url} mode="full" />;
 }

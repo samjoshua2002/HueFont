@@ -5,6 +5,7 @@ import { env, isAllowedOrigin } from "./env";
 import { ScanError } from "./net/safe-fetch";
 import { analyzeRoutes } from "./routes/analyze";
 import { assetRoutes } from "./routes/assets";
+import { photoRoutes } from "./routes/photos";
 import { closeBrowser, scanQueue, warmBrowser } from "./scan/full";
 
 const app = Fastify({
@@ -39,6 +40,7 @@ app.get("/health", async () => ({ ok: true, queue: { running: scanQueue.pending,
 
 await app.register(analyzeRoutes);
 await app.register(assetRoutes);
+await app.register(photoRoutes);
 
 warmBrowser();
 

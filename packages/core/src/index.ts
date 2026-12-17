@@ -5,3 +5,4 @@ export * from "./assets";
 export * from "./quantize";
 export * from "./report";
 export { collectPageData } from "./inpage";
+export * from "./match";
