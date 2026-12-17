@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDropzone } from "react-dropzone";
 import { Check, Search, Upload, X } from "lucide-react";
 import { deltaE, hexToRgb, hslToHex, quantize, rgbToHex, toCmyk, toHsl } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
-import { HeroBackdrop } from "@/components/fx/hero-backdrop";
+import { HeroBackdrop, useTheme } from "@/components/fx/hero-backdrop";
 import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
+import { findSpots, paletteStore, type Spot as PaletteSpot } from "@/lib/accent";
+import { photoUrl, usePhoto } from "@/lib/photos";
 import { PhotoSuggestions } from "./photo-suggestions";
 
 const MAX_SIDE = 1600;
@@ -406,52 +408,62 @@ function Loupe({ canvasRef, hex, left, top }: { canvasRef: React.RefObject<HTMLC
   );
 }
 
-/** A still of the tool at work, so the empty page shows what you will get. */
-/** Sample photo (Unsplash, free licence) and colours sampled from its pixels. */
-const PREVIEW_PHOTO = "https://images.unsplash.com/photo-1623934786910-fe4c738e03fa?w=1200&q=80&auto=format&fit=crop";
-const PREVIEW_SPOTS = [
-  { hex: "#832832", left: 20, top: 25 },
-  { hex: "#5C1B23", left: 8, top: 62 },
-  { hex: "#BCB9C6", left: 50, top: 37 },
-  { hex: "#26252D", left: 50, top: 58 },
-  { hex: "#492F32", left: 30, top: 88 },
-  { hex: "#6C1920", left: 76, top: 42 },
-];
-
+/**
+ * A still of the tool at work, so the empty page shows what you will get: a random Unsplash photo
+ * on every visit, with its main colours read from its own pixels and marked where they appear.
+ */
 function PreviewCard() {
-  const [main] = PREVIEW_SPOTS;
+  const id = usePhoto(useTheme(), 2);
+  const [spots, setSpots] = useState<PaletteSpot[]>([]);
+  const main = [...spots].sort((a, b) => saturationOf(b.hex) - saturationOf(a.hex))[0];
   return (
     <div className="relative hidden lg:block" aria-hidden>
       <div className="rounded-[28px] border border-white/10 bg-white/[0.04] p-3">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-neutral-900">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PREVIEW_PHOTO} alt="" className="size-full object-cover" />
-          {PREVIEW_SPOTS.map((p) => (
+          {id && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={id}
+              src={photoUrl(id, 1200)}
+              alt=""
+              crossOrigin="anonymous"
+              onLoad={(e) => setSpots(findSpots(e.currentTarget, 6))}
+              className={`size-full object-cover transition-opacity duration-700 ${spots.length ? "opacity-100" : "opacity-0"}`}
+            />
+          )}
+          {spots.map((p) => (
             <span
               key={p.hex}
               className="absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_6px_rgba(0,0,0,0.35)]"
               style={{ left: `${p.left}%`, top: `${p.top}%`, background: p.hex }}
             />
           ))}
-          <span
-            className="absolute flex -translate-y-1/2 items-center gap-2 rounded-full bg-white/90 py-1 pl-1 pr-3 text-[13px] font-medium text-black shadow-[0_4px_16px_rgba(0,0,0,0.2)] backdrop-blur"
-            style={{ left: `calc(${main.left}% + 18px)`, top: `${main.top}%` }}
-          >
-            <span className="size-5 rounded-full" style={{ background: main.hex }} />
-            {main.hex}
-          </span>
+          {main && (
+            <span
+              className="absolute flex -translate-y-1/2 items-center gap-2 rounded-full bg-white/90 py-1 pl-1 pr-3 text-[13px] font-medium text-black shadow-[0_4px_16px_rgba(0,0,0,0.2)] backdrop-blur"
+              style={{ left: `calc(${Math.min(main.left, 72)}% + 18px)`, top: `${main.top}%` }}
+            >
+              <span className="size-5 rounded-full" style={{ background: main.hex }} />
+              {main.hex}
+            </span>
+          )}
         </div>
         <div className="grid grid-cols-6 gap-2 px-1 pb-1 pt-3">
-          {PREVIEW_SPOTS.map((p) => (
-            <div key={p.hex} className="min-w-0">
-              <span className="block h-10 rounded-xl" style={{ background: p.hex }} />
-              <span className="numeric mt-1.5 block truncate text-[11px] text-white/55">{p.hex}</span>
+          {(spots.length ? spots : Array.from({ length: 6 }, () => null)).map((p, i) => (
+            <div key={p?.hex ?? i} className="min-w-0">
+              <span className={`block h-10 rounded-xl ${p ? "" : "animate-pulse bg-white/10"}`} style={p ? { background: p.hex } : undefined} />
+              <span className="numeric mt-1.5 block h-4 truncate text-[11px] text-white/55">{p?.hex}</span>
             </div>
           ))}
         </div>
       </div>
     </div>
   );
+}
+
+function saturationOf(hex: string) {
+  const [, s, l] = toHsl(hexToRgb(hex));
+  return s * (1 - Math.abs(l - 0.5));
 }
 
 function ScanGlass({ hex, left, top }: { hex: string; left: number; top: number }) {
@@ -614,8 +626,17 @@ function ExportMenu({ picks }: { picks: string[] }) {
   );
 }
 
-/** Sample colours used in the feature visuals. */
+/** Until the header photo is read, the feature visuals use these greys. */
 const DEMO = ["#111111", "#333333", "#575757", "#808080", "#ababab", "#d4d4d4"];
+
+/** The header photo's colours (six, padded from DEMO) and its most vivid one, for the feature visuals. */
+function useLiveColours() {
+  const swatches = useSyncExternalStore(paletteStore.subscribe, paletteStore.get, paletteStore.getServer);
+  const hexes = swatches.map((s) => s.hex);
+  const six = [...hexes, ...DEMO].slice(0, 6);
+  const vivid = hexes.length ? [...hexes].sort((a, b) => saturationOf(b) - saturationOf(a))[0] : "#FF3326";
+  return { six, vivid };
+}
 
 const ABOUT_CARDS: { title: string; body: string; visual: React.ReactNode }[] = [
   {
@@ -641,16 +662,18 @@ const ABOUT_CARDS: { title: string; body: string; visual: React.ReactNode }[] = 
 ];
 
 function SixColoursVisual() {
+  const { six } = useLiveColours();
   return (
     <div className="flex h-full items-end gap-1.5">
-      {DEMO.map((c, i) => (
-        <span key={c} className="flex-1 rounded-md" style={{ background: i === 3 ? "#FF3326" : c, height: `${[92, 70, 54, 80, 62, 100][i]}%` }} />
+      {six.map((c, i) => (
+        <span key={i} className="flex-1 rounded-md transition-colors duration-700" style={{ background: c, height: `${[92, 70, 54, 80, 62, 100][i]}%` }} />
       ))}
     </div>
   );
 }
 
 function LoupeVisual() {
+  const { six } = useLiveColours();
   const n = 11;
   return (
     <div className="flex h-full items-center justify-center">
@@ -662,7 +685,7 @@ function LoupeVisual() {
             <span
               key={i}
               className={centre ? "relative z-10 outline outline-2 outline-white ring-2 ring-black" : ""}
-              style={{ background: DEMO[Math.min(5, Math.floor((x + y) / 3.4))] }}
+              style={{ background: six[Math.min(5, Math.floor((x + y) / 3.4))] }}
             />
           );
         })}
@@ -672,15 +695,18 @@ function LoupeVisual() {
 }
 
 function FormatsVisual() {
+  const { vivid } = useLiveColours();
+  const rgb = hexToRgb(vivid);
+  const [h, s, l] = toHsl(rgb);
   const rows = [
-    ["HEX", "#FF3326"],
-    ["RGB", "255 51 38"],
-    ["HSL", "4° 100% 57%"],
-    ["CMYK", "0 80 85 0"],
+    ["HEX", vivid.toUpperCase()],
+    ["RGB", rgb.join(" ")],
+    ["HSL", `${Math.round(h)}° ${Math.round(s * 100)}% ${Math.round(l * 100)}%`],
+    ["CMYK", toCmyk(rgb).join(" ")],
   ];
   return (
     <div className="flex h-full items-center gap-4">
-      <span className="h-full w-8 shrink-0 rounded-lg" style={{ background: "#FF3326" }} />
+      <span className="h-full w-8 shrink-0 rounded-lg transition-colors duration-700" style={{ background: vivid }} />
       <dl className="grid min-w-0 flex-1 grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 whitespace-nowrap text-[12px]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">

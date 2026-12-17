@@ -116,9 +116,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
           <Link
             href="/contact"
             aria-current={pathname === "/contact" ? "page" : undefined}
-            className={`hidden shrink-0 whitespace-nowrap rounded-full px-4.5 py-2 text-sm font-semibold transition-opacity hover:opacity-85 sm:inline-flex ${
-              isSolid ? "bg-black text-white" : "bg-white text-black"
-            }`}
+            className={`hidden shrink-0 whitespace-nowrap btn-accent rounded-full px-4.5 py-2 text-sm font-semibold sm:inline-flex`}
           >
             Contact us
           </Link>
@@ -170,7 +168,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
             <Link
               href="/contact"
               onClick={() => setOpen(false)}
-              className="sheet-in flex h-14 items-center justify-between rounded-2xl bg-white px-5 text-lg font-semibold text-black"
+              className="sheet-in flex h-14 items-center justify-between btn-accent rounded-2xl px-5 text-lg font-semibold"
             >
               Contact us
               <ArrowUpRight size={20} aria-hidden />

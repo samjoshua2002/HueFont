@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { extractPalette, paletteStore, publishAccent } from "@/lib/accent";
 import { photoSrcSet, photoUrl, usePhoto } from "@/lib/photos";
 
 /** Follows <html data-theme>, which the theme toggle flips. */
@@ -34,18 +35,26 @@ export function HeroBackdrop({ className = "", slot = 0 }: { className?: string;
         key={id}
         src={photoUrl(id, 2000)}
         srcSet={photoSrcSet(id, [1200, 2000, 2800])}
-        sizes="100vw"
+        sizes="50vw"
         alt=""
         fetchPriority={slot === 0 ? "high" : "auto"}
-        onLoad={() => setLoaded(id)}
-        className={`size-full scale-105 object-cover transition-[opacity,transform] duration-[1400ms] ease-out ${
-          loaded === id ? "scale-100 opacity-100" : "opacity-0"
+        crossOrigin="anonymous"
+        onLoad={(e) => {
+          setLoaded(id);
+          if (slot === 0) {
+            publishAccent(e.currentTarget);
+            paletteStore.set(extractPalette(e.currentTarget));
+          }
+        }}
+        className={`size-full scale-[1.2] object-cover blur-[10px] saturate-[1.15] transition-[opacity,transform] duration-[1400ms] ease-out ${
+          loaded === id ? "scale-[1.12] opacity-100" : "opacity-0"
         }`}
       />
-      {/* bg-black is the page colour in either theme inside .surface-dark. */}
+      {/* bg-black is the page colour in either theme inside .surface-dark. Phones get an extra wash: text covers more of the photo there. */}
+      <div className="absolute inset-0 bg-black/35 sm:hidden" />
       <div
         className={`absolute inset-0 bg-gradient-to-b ${
-          theme === "light" ? "from-black/60 via-black/50 to-black" : "from-black/50 via-black/40 to-black"
+          theme === "light" ? "from-black/55 via-black/40 to-black" : "from-black/50 via-black/40 to-black"
         }`}
       />
     </div>

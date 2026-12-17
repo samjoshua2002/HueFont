@@ -64,7 +64,7 @@ export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" 
 
         <button
           type="submit"
-          className="group semi-condensed inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-black px-5 text-base font-semibold text-white sm:px-6"
+          className="group semi-condensed inline-flex h-11 shrink-0 items-center justify-center gap-2 btn-accent rounded-xl px-5 text-base font-semibold sm:px-6"
         >
           Inspect
           <ArrowUpRight size={18} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

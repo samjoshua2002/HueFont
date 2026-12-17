@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTheme } from "@/components/fx/hero-backdrop";
 import { type Pool, photoSrcSet, photoUrl, usePhoto } from "@/lib/photos";
 
-/** A decorative photo from a pool slot that fades in once loaded. Fills its parent. */
-export function StockPhoto({ pool = "art", slot, sizes = "50vw", className = "" }: { pool?: Pool; slot: number; sizes?: string; className?: string }) {
-  const id = usePhoto(pool, slot);
+/** A decorative photo from a pool slot (the current theme's, by default) that fades in once loaded. Fills its parent. */
+export function StockPhoto({ pool, slot, sizes = "50vw", className = "" }: { pool?: Pool; slot: number; sizes?: string; className?: string }) {
+  const theme = useTheme();
+  const id = usePhoto(pool ?? theme, slot);
   const [loaded, setLoaded] = useState<string | null>(null);
   return (
     <div aria-hidden className={`overflow-hidden bg-neutral-900 ${className}`}>

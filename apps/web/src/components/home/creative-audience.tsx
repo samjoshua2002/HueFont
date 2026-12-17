@@ -65,7 +65,7 @@ export function CreativeAudience() {
               key={item.role}
               className="aud-card group flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-white/[0.03] transition-colors duration-300 hover:border-white/40"
             >
-              <StockPhoto slot={i} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" />
+              <StockPhoto slot={i + 4} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" />
               <div className="p-6 sm:p-7">
                 <h3 className="text-xl font-semibold tracking-tight text-white">{item.role}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-white/65 sm:text-base">{item.description}</p>

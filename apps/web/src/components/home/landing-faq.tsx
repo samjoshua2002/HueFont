@@ -36,7 +36,7 @@ export function LandingFaq() {
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <h2 className="display text-[clamp(2.2rem,5vw,72px)]">Questions</h2>
-          <StockPhoto slot={4} sizes="30vw" className="mt-10 hidden aspect-[4/5] max-w-[420px] rounded-3xl lg:block" />
+          <StockPhoto slot={8} sizes="30vw" className="mt-10 hidden aspect-[4/5] max-w-[420px] rounded-3xl lg:block" />
         </div>
         <div className="min-w-0 border-t border-black">
           {LANDING_FAQ.map(([q, a]) => (

@@ -225,6 +225,31 @@
   opacity: 0.32;
 }
 
+/*
+  Accent taken from the header photo (see lib/accent.ts). Until a photo loads, main buttons are the
+  plain ink colour of the theme; when the accent arrives they ease into it. Always a flat fill.
+*/
+:root {
+  --accent-a: #fff;
+  --accent-ink: #000;
+}
+[data-theme="light"] {
+  --accent-a: #000;
+  --accent-ink: #fff;
+}
+.btn-accent {
+  background-color: var(--accent-a);
+  color: var(--accent-ink);
+  transition:
+    background-color 1.2s var(--ease-out-quint),
+    color 1.2s var(--ease-out-quint),
+    opacity 0.3s,
+    transform 0.3s var(--ease-out-quint);
+}
+.btn-accent:hover {
+  opacity: 0.88;
+}
+
 /* Theme switch cross-fade (see ThemeToggle). */
 ::view-transition-old(root),
 ::view-transition-new(root) {

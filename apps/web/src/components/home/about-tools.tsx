@@ -2,7 +2,10 @@
 
 import { ArrowUpRight, Pipette, ScanSearch } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { extractPalette, type Swatch } from "@/lib/accent";
+import { useTheme } from "@/components/fx/hero-backdrop";
+import { photoUrl, usePhoto } from "@/lib/photos";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
 export function AboutTools() {
@@ -105,20 +108,7 @@ export function AboutTools() {
 
               {/* Preview Box */}
               <div className="mt-7 rounded-2xl border border-white/15 bg-white/[0.04] p-5">
-                <div
-                  className="relative h-24 overflow-hidden rounded-xl"
-                  style={{ background: "linear-gradient(120deg, #0A0A0A 0%, #3A3A3A 30%, #FF3326 62%, #8F8F8F 84%, #C4C4C4 100%)" }}
-                >
-                  <span className="absolute left-[64%] top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-transparent shadow-[0_0_0_1px_rgba(0,0,0,.4)]" />
-                  <span className="absolute bottom-2 right-2 rounded-full bg-black/85 px-2.5 py-0.5 font-mono text-[11px] text-white">
-                    #FF3326
-                  </span>
-                </div>
-                <div className="mt-4 flex h-8 overflow-hidden rounded-lg">
-                  {["#0A0A0A", "#3A3A3A", "#FF3326", "#8F8F8F", "#C4C4C4", "#EDEDED"].map((c) => (
-                    <span key={c} className="flex-1" style={{ background: c }} />
-                  ))}
-                </div>
+                <PhotoSample />
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-white/75">
                   {["Eyedropper loupe", "HEX / RGB / HSL / CMYK", "Harmonies", "CSS & JSON"].map((tag) => (
                     <span key={tag} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1">
@@ -143,4 +133,47 @@ export function AboutTools() {
       </div>
     </section>
   );
+}
+
+/** A random photo with the colours actually read from it: a new one on every visit. */
+function PhotoSample() {
+  const id = usePhoto(useTheme(), 3);
+  const [swatches, setSwatches] = useState<Swatch[]>([]);
+  const pick = [...swatches].sort((a, b) => saturation(b.hex) - saturation(a.hex))[0];
+  return (
+    <>
+      <div className="relative h-28 overflow-hidden rounded-xl bg-white/10">
+        {id && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={id}
+            src={photoUrl(id, 800)}
+            alt=""
+            crossOrigin="anonymous"
+            loading="lazy"
+            onLoad={(e) => setSwatches(extractPalette(e.currentTarget, 6))}
+            className={`size-full object-cover transition-opacity duration-700 ${swatches.length ? "opacity-100" : "opacity-0"}`}
+          />
+        )}
+        {pick && (
+          <>
+            <span className="absolute left-[62%] top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,.4)]" style={{ background: pick.hex }} />
+            <span className="absolute bottom-2 right-2 rounded-full bg-black/85 px-2.5 py-0.5 font-mono text-[11px] text-white">{pick.hex}</span>
+          </>
+        )}
+      </div>
+      <div className="mt-4 flex h-8 overflow-hidden rounded-lg bg-white/10">
+        {swatches.map((c) => (
+          <span key={c.hex} title={c.hex} className="flex-1" style={{ background: c.hex }} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function saturation(hex: string) {
+  const n = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(...n);
+  const min = Math.min(...n);
+  return max === 0 ? 0 : (max - min) / max;
 }

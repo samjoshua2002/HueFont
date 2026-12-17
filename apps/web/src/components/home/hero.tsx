@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { HeroBackdrop } from "@/components/fx/hero-backdrop";
 import { UrlForm } from "@/components/url-form";
+import { paletteStore } from "@/lib/accent";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
 export function Hero() {
@@ -72,15 +73,7 @@ function HeroCards() {
 
       <div className="hero-card absolute left-0 top-[11rem] z-10 w-[19.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[var(--shadow-float)] backdrop-blur-md">
         <p className="text-sm text-white/50">Palette</p>
-        <div className="mt-3 flex h-12 overflow-hidden rounded-lg">
-          {["#fafafa", "#d4d4d4", "#a3a3a3", "#525252", "#262626", "#0a0a0a"].map((c, i) => (
-            <span key={c} style={{ background: c, flexGrow: [5, 2, 1.4, 1, 1.6, 3][i] }} />
-          ))}
-        </div>
-        <div className="numeric mt-2.5 flex justify-between text-xs text-white/50">
-          <span>#FAFAFA 41%</span>
-          <span>#0A0A0A 22%</span>
-        </div>
+        <LivePalette />
       </div>
 
       <div className="hero-card absolute bottom-0 right-4 z-20 w-[18.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[var(--shadow-float)] backdrop-blur-md">
@@ -99,5 +92,25 @@ function HeroCards() {
         </ul>
       </div>
     </div>
+  );
+}
+
+/** The header photo's colours, read live, standing in for a scanned site's palette. */
+function LivePalette() {
+  const swatches = useSyncExternalStore(paletteStore.subscribe, paletteStore.get, paletteStore.getServer);
+  const first = swatches[0];
+  const last = swatches[swatches.length - 1];
+  return (
+    <>
+      <div className="mt-3 flex h-12 overflow-hidden rounded-lg bg-white/10">
+        {swatches.map((c) => (
+          <span key={c.hex} style={{ background: c.hex, flexGrow: Math.max(c.share, 4), flexBasis: 0 }} />
+        ))}
+      </div>
+      <div className="numeric mt-2.5 flex h-4 justify-between text-xs text-white/50">
+        {first && <span>{first.hex} {first.share}%</span>}
+        {last && last !== first && <span>{last.hex} {last.share}%</span>}
+      </div>
+    </>
   );
 }

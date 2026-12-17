@@ -270,7 +270,7 @@ function Scanning({
             <div className="mt-8">
               <p className="max-w-[52ch] text-lg text-white/75">{state.error}</p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <button type="button" onClick={onRetry} className="rounded-full bg-white px-6 py-3 font-semibold text-black">
+                <button type="button" onClick={onRetry} className="btn-accent rounded-full px-6 py-3 font-semibold">
                   Try again
                 </button>
                 <Link href="/style-scanner" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
@@ -452,7 +452,7 @@ function ReportActions({ report }: { report: ScanReport }) {
           type="button"
           onClick={downloadKit}
           disabled={kitBusy}
-          className="rounded-full bg-white px-6 py-3 font-semibold text-black transition-opacity disabled:opacity-60"
+          className="btn-accent rounded-full px-6 py-3 font-semibold disabled:opacity-60"
         >
           {kitBusy ? "Preparing brand kit…" : "Download brand kit"}
         </button>
