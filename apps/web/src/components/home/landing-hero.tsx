@@ -32,11 +32,10 @@ export function LandingHero() {
       gsap.from(".hx-in", { y: 20, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08 });
       gsap.fromTo(
         ".hx-shot",
-        { y: 60, scale: 0.94, opacity: 0.5 },
+        { y: 60, scale: 0.94 },
         {
           y: 0,
           scale: 1,
-          opacity: 1,
           ease: "none",
           scrollTrigger: { trigger: ".hx-shot", start: "top bottom", end: "center center", scrub: true },
         },

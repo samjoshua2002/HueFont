@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { StockPhoto } from "@/components/fx/stock-photo";
 
 const LANDING_FAQ: [string, string][] = [
   [
@@ -33,7 +34,10 @@ export function LandingFaq() {
   return (
     <section id="faq" className="scroll-mt-16 overflow-hidden bg-white px-5 py-20 text-black sm:px-8 sm:py-28 lg:px-12 lg:py-32">
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
-        <h2 className="display min-w-0 text-[clamp(2.2rem,5vw,72px)]">Questions</h2>
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <h2 className="display text-[clamp(2.2rem,5vw,72px)]">Questions</h2>
+          <StockPhoto slot={4} sizes="30vw" className="mt-10 hidden aspect-[4/5] max-w-[420px] rounded-3xl lg:block" />
+        </div>
         <div className="min-w-0 border-t border-black">
           {LANDING_FAQ.map(([q, a]) => (
             <details key={q} className="group border-b border-black">

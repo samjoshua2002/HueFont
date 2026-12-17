@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
-import { SideRays } from "@/components/fx/side-rays";
+import { HeroBackdrop } from "@/components/fx/hero-backdrop";
 import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
 
@@ -17,7 +17,7 @@ export default function ContactPage() {
       <Nav />
 
       <header className="surface-dark relative isolate overflow-hidden bg-black text-white">
-        <SideRays intensity={0.9} />
+        <HeroBackdrop />
         <div className="relative mx-auto max-w-[1400px] px-5 pb-16 pt-32 sm:px-8 lg:px-12 lg:pt-40">
           <p className="text-sm text-white/50">Get in touch</p>
           <h1 className="display mt-3 text-[clamp(2.6rem,6vw,72px)]">Contact us</h1>

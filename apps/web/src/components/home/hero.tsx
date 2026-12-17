@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { SideRays } from "@/components/fx/side-rays";
+import { HeroBackdrop } from "@/components/fx/hero-backdrop";
 import { UrlForm } from "@/components/url-form";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
@@ -29,7 +29,7 @@ export function Hero() {
 
   return (
     <section ref={root} id="inspect" className="surface-dark relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white">
-      <SideRays intensity={0.95} />
+      <HeroBackdrop />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
 
       <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-12 px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-24">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
-import { SideRays } from "@/components/fx/side-rays";
+import { HeroBackdrop } from "@/components/fx/hero-backdrop";
 import { UrlForm } from "@/components/url-form";
 
 type FooterLink = { label: string; href?: string };
@@ -33,8 +33,8 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
   return (
     <footer className="surface-dark relative isolate overflow-hidden bg-black text-white">
       {showCta && (
-        <div className="relative">
-          <SideRays intensity={0.85} />
+        <div className="relative isolate">
+          <HeroBackdrop slot={1} />
           <div className="relative mx-auto max-w-[1400px] px-5 pb-16 pt-20 sm:px-8 sm:pt-28 lg:px-12 lg:pt-32">
             <h2 className="display max-w-[14ch] text-[clamp(2.2rem,6.5vw,72px)]">See what your favourite site is made of.</h2>
             <div className="mt-8 max-w-[44rem] sm:mt-10">

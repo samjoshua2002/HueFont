@@ -1,30 +1,26 @@
 "use client";
 
-import { Code2, Layers, Palette, Sparkles } from "lucide-react";
 import { useRef } from "react";
+import { StockPhoto } from "@/components/fx/stock-photo";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
 const AUDIENCES = [
   {
-    icon: Palette,
     role: "Brand & Identity Designers",
     description:
       "Audit competitor websites for font pairings, colour proportions, and SVG marks—or extract cohesive palettes straight from moodboard photography.",
   },
   {
-    icon: Code2,
     role: "Frontend Developers",
     description:
       "Skip manual DevTools digging. Copy production-ready :root CSS variables, Tailwind @theme blocks, typography styles, and JSON tokens in seconds.",
   },
   {
-    icon: Layers,
     role: "UI & Product Teams",
     description:
       "Capture exact heading-to-body scales, font weights, and visual ratios to document design systems, pitches, and component specs cleanly.",
   },
   {
-    icon: Sparkles,
     role: "Art Directors & Creators",
     description:
       "Pick pixel-accurate colours with a zoomed loupe, generate complementary or analogous harmonies, and discover matching photos—all privately in your browser.",
@@ -64,23 +60,18 @@ export function CreativeAudience() {
         </div>
 
         <div className="aud-grid mt-12 grid grid-cols-1 gap-5 sm:mt-16 sm:grid-cols-2 lg:grid-cols-4">
-          {AUDIENCES.map((item) => {
-            const Icon = item.icon;
-            return (
-              <article
-                key={item.role}
-                className="aud-card group flex flex-col justify-between rounded-3xl border border-white/15 bg-white/[0.03] p-6 transition-colors duration-300 hover:border-white/40 sm:p-7"
-              >
-                <div>
-                  <span className="inline-flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-colors duration-300 group-hover:border-signal group-hover:text-signal">
-                    <Icon size={20} strokeWidth={1.75} aria-hidden />
-                  </span>
-                  <h3 className="mt-6 text-xl font-semibold tracking-tight text-white">{item.role}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-white/65 sm:text-base">{item.description}</p>
-                </div>
-              </article>
-            );
-          })}
+          {AUDIENCES.map((item, i) => (
+            <article
+              key={item.role}
+              className="aud-card group flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-white/[0.03] transition-colors duration-300 hover:border-white/40"
+            >
+              <StockPhoto slot={i} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" />
+              <div className="p-6 sm:p-7">
+                <h3 className="text-xl font-semibold tracking-tight text-white">{item.role}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-white/65 sm:text-base">{item.description}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

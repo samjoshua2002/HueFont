@@ -5,7 +5,7 @@ import { useDropzone } from "react-dropzone";
 import { Check, Search, Upload, X } from "lucide-react";
 import { deltaE, hexToRgb, hslToHex, quantize, rgbToHex, toCmyk, toHsl } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
-import { SideRays } from "@/components/fx/side-rays";
+import { HeroBackdrop } from "@/components/fx/hero-backdrop";
 import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
 import { PhotoSuggestions } from "./photo-suggestions";
@@ -221,7 +221,7 @@ export function ImageColours() {
           className="surface-dark relative isolate flex min-h-dvh flex-col justify-center overflow-hidden bg-black text-white"
         >
           <input {...getInputProps()} aria-label="Choose an image" />
-          <SideRays intensity={0.95} />
+          <HeroBackdrop />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" aria-hidden />
 
           <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-12 px-5 pb-16 pt-28 sm:px-8 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:px-12 lg:py-24">
