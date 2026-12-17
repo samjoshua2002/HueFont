@@ -69,7 +69,7 @@ export function LandingHero() {
 
         {/* Dual-Tool Stacked Preview */}
         <div className="relative hidden h-[28.5rem] lg:block" aria-hidden>
-          <div className="lhero-card absolute right-0 top-0 w-[22rem] rounded-2xl border border-white/15 bg-neutral-950/85 p-5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.85)] backdrop-blur-md">
+          <div className="lhero-card absolute right-0 top-0 w-[22rem] rounded-2xl border border-white/15 bg-neutral-950/85 p-5 shadow-[var(--shadow-float)] backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-white/55">
               <span>Style Scanner</span>
               <span>Website Extractor</span>
@@ -83,7 +83,7 @@ export function LandingHero() {
             </div>
           </div>
 
-          <div className="lhero-card absolute bottom-0 left-0 z-10 w-[23rem] rounded-2xl border border-white/15 bg-neutral-950/90 p-5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md">
+          <div className="lhero-card absolute bottom-0 left-0 z-10 w-[23rem] rounded-2xl border border-white/15 bg-neutral-950/90 p-5 shadow-[var(--shadow-float)] backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-white/55">
               <span>Image Color Extractor</span>
               <span>Eyedropper + Codes</span>

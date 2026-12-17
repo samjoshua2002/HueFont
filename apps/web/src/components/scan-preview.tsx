@@ -77,7 +77,7 @@ export function ScanPreview({
     <figure
       ref={root}
       className={`flex flex-col overflow-hidden rounded-2xl border ${
-        dark ? "border-white/20 bg-neutral-950 text-white shadow-[0_50px_140px_-40px_rgba(255,255,255,0.22)]" : "border-ink bg-sheet"
+        dark ? "border-white/20 bg-neutral-950 text-white shadow-[var(--shadow-glow)]" : "border-ink bg-sheet"
       } ${className}`}
     >
       <figcaption className={`flex items-center gap-3 border-b px-4 py-2.5 text-xs ${dark ? "border-white/15" : "border-ink"}`}>

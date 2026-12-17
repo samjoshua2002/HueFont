@@ -34,7 +34,7 @@ export function UrlForm({ tone = "light", autoFocus = false }: { tone?: "light" 
     >
       <div
         className={`flex flex-col gap-2 rounded-2xl p-1.5 sm:flex-row sm:items-center ${
-          dark ? "bg-white text-black shadow-[0_20px_60px_-20px_rgba(255,255,255,0.16)]" : "border border-black bg-white"
+          dark ? "bg-white text-black shadow-[var(--shadow-glow-sm)]" : "border border-black bg-white"
         }`}
       >
         <label htmlFor={inputId} className="flex min-w-0 flex-1 items-center gap-3 px-3">

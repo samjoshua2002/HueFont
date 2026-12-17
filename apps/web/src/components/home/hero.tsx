@@ -55,7 +55,7 @@ export function Hero() {
 function HeroCards() {
   return (
     <div className="hero-card-stack relative hidden h-[29.5rem] [perspective:1200px] lg:block" aria-hidden>
-      <div className="hero-card absolute right-0 top-0 w-[20.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+      <div className="hero-card absolute right-0 top-0 w-[20.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[var(--shadow-float)] backdrop-blur-md">
         <p className="text-sm text-white/50">Fonts</p>
         <p className="mt-2.5 text-4xl" style={{ fontWeight: 600 }}>
           Inter
@@ -70,7 +70,7 @@ function HeroCards() {
         </div>
       </div>
 
-      <div className="hero-card absolute left-0 top-[11rem] z-10 w-[19.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+      <div className="hero-card absolute left-0 top-[11rem] z-10 w-[19.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[var(--shadow-float)] backdrop-blur-md">
         <p className="text-sm text-white/50">Palette</p>
         <div className="mt-3 flex h-12 overflow-hidden rounded-lg">
           {["#fafafa", "#d4d4d4", "#a3a3a3", "#525252", "#262626", "#0a0a0a"].map((c, i) => (
@@ -83,7 +83,7 @@ function HeroCards() {
         </div>
       </div>
 
-      <div className="hero-card absolute bottom-0 right-4 z-20 w-[18.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+      <div className="hero-card absolute bottom-0 right-4 z-20 w-[18.5rem] rounded-2xl border border-white/15 bg-neutral-950/80 p-5 shadow-[var(--shadow-float)] backdrop-blur-md">
         <p className="text-sm text-white/50">Type scale</p>
         <ul className="mt-2.5 space-y-1.5">
           {[

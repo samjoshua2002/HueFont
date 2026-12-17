@@ -411,7 +411,7 @@ function PreviewCard() {
   const colours = ["#1B2A4A", "#3D5A80", "#EE6C4D", "#F4A261", "#F7D6BF", "#98C1D9"];
   return (
     <div className="relative hidden lg:block" aria-hidden>
-      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/80 p-4 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/80 p-4 shadow-[var(--shadow-float)] backdrop-blur-md">
         <div
           className="relative aspect-[4/3] overflow-hidden rounded-2xl"
           style={{ background: "linear-gradient(180deg,#98C1D9 0%,#F7D6BF 38%,#F4A261 52%,#EE6C4D 60%,#3D5A80 74%,#1B2A4A 100%)" }}

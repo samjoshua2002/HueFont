@@ -22,11 +22,18 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={() => {
-        document.documentElement.dataset.theme = next;
+        const apply = () => {
+          document.documentElement.dataset.theme = next;
+          setTheme(next);
+        };
         try {
           localStorage.setItem(KEY, next);
         } catch {}
-        setTheme(next);
+        // Cross-fade between themes where the browser supports it, unless motion is turned off.
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+        if (doc.startViewTransition && !reduce) doc.startViewTransition(apply);
+        else apply();
       }}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
