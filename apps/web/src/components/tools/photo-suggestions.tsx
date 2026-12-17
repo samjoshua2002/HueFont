@@ -97,7 +97,7 @@ export function PhotoSuggestions({ colors, onUse }: { colors: string[]; onUse?: 
             aria-pressed={t.key === theme}
             onClick={() => setTheme(t.key)}
             className={`h-9 rounded-full px-4 text-sm ${
-              t.key === theme ? "bg-black font-semibold text-white" : "border border-rule hover:border-black"
+              t.key === theme ? "btn-img font-semibold" : "border border-rule transition-colors hover:border-[var(--img-accent,currentColor)]"
             }`}
           >
             {t.label}

@@ -8,7 +8,7 @@ import { CopyButton } from "@/components/copy-button";
 import { HeroBackdrop, useTheme } from "@/components/fx/hero-backdrop";
 import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
-import { findSpots, paletteStore, type Spot as PaletteSpot } from "@/lib/accent";
+import { accentFor, findSpots, paletteStore, type Spot as PaletteSpot } from "@/lib/accent";
 import { photoUrl, usePhoto } from "@/lib/photos";
 import { PhotoSuggestions } from "./photo-suggestions";
 
@@ -37,6 +37,8 @@ export function ImageColours() {
   /** Index of the colour the opening scan is on; equal to spots.length once it has finished. */
   const [scan, setScan] = useState(0);
   const scanning = !!image && scan < spots.length;
+  const theme = useTheme();
+  const imageAccent = image ? accentFor(imagePalette, theme) : null;
 
   const load = useCallback((src: string, name: string) => {
     setError(null);
@@ -275,7 +277,11 @@ export function ImageColours() {
   return (
     <>
       <Nav solid />
-      <main className="mx-auto flex max-w-[1400px] flex-col gap-8 px-5 pb-20 pt-24 sm:px-8 sm:pt-28 lg:px-12" {...getRootProps()}>
+      <main
+        className="mx-auto flex max-w-[1400px] flex-col gap-8 px-5 pb-20 pt-24 sm:px-8 sm:pt-28 lg:px-12"
+        style={imageAccent ? ({ "--img-accent": imageAccent.fill, "--img-ink": imageAccent.ink } as React.CSSProperties) : undefined}
+        {...getRootProps()}
+      >
       <input {...getInputProps()} aria-label="Choose an image" />
       <h1 className="sr-only">Image colours</h1>
 
@@ -345,7 +351,7 @@ export function ImageColours() {
               Click the image to pick a colour. Hold Shift to average the 9 × 9 pixels under the cursor.
             </p>
             <div className="flex flex-wrap gap-2.5">
-              <button type="button" onClick={open} className="h-11 rounded-xl border border-black px-5 text-[15px] font-semibold">
+              <button type="button" onClick={open} className="line-img h-11 rounded-xl px-5 text-[15px] font-semibold">
                 Replace image
               </button>
               <ExportMenu picks={picks} />
@@ -613,13 +619,13 @@ function ExportMenu({ picks }: { picks: string[] }) {
   const json = JSON.stringify(picks, null, 2);
   return (
     <div className="flex flex-wrap gap-2.5">
-      <CopyButton value={css} label="Copy picks as CSS variables" className="h-11 rounded-xl bg-black px-5 text-[15px] font-semibold text-white">
+      <CopyButton value={css} label="Copy picks as CSS variables" className="btn-img h-11 rounded-xl px-5 text-[15px] font-semibold">
         Copy CSS
       </CopyButton>
-      <CopyButton value={tailwind} label="Copy picks as a Tailwind theme" className="h-11 rounded-xl border border-black px-4 text-[15px] font-semibold">
+      <CopyButton value={tailwind} label="Copy picks as a Tailwind theme" className="line-img h-11 rounded-xl px-4 text-[15px] font-semibold">
         Tailwind
       </CopyButton>
-      <CopyButton value={json} label="Copy picks as JSON" className="h-11 rounded-xl border border-black px-4 text-[15px] font-semibold">
+      <CopyButton value={json} label="Copy picks as JSON" className="line-img h-11 rounded-xl px-4 text-[15px] font-semibold">
         JSON
       </CopyButton>
     </div>

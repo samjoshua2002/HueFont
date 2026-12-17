@@ -48,7 +48,7 @@ function TypeCard() {
         setWeight(Math.round((200 + ((e.clientX - r.left) / r.width) * 600) / 10) * 10);
       }}
       onPointerLeave={() => setWeight(800)}
-      className={`${card} relative z-10 mb-[-0.5rem] ml-auto w-[78%] -rotate-2 cursor-ew-resize max-lg:mb-3 max-lg:w-full max-lg:rotate-0 max-lg:hover:rotate-0 p-5 transition-transform duration-500 [transform:translateZ(40px)] hover:-rotate-1`}
+      className={`${card} relative z-10 mb-[-0.5rem] ml-auto w-[78%] -rotate-2 cursor-ew-resize max-lg:mb-[-0.5rem] max-lg:w-[88%] p-5 transition-transform duration-500 [transform:translateZ(40px)] hover:-rotate-1`}
     >
       <div className="flex items-baseline justify-between">
         <p className="text-[13px] font-medium text-white/60">Typeface</p>
@@ -135,7 +135,7 @@ function ShuffleChip() {
         setTurns((t) => t + 1);
         nextPhoto();
       }}
-      className={`${card} relative z-10 mt-3 inline-flex items-center self-end max-lg:order-first max-lg:mb-3 max-lg:mt-0 gap-2.5 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-transform duration-500 [transform:translateZ(60px)] hover:scale-[1.03] active:scale-[0.97]`}
+      className={`${card} relative z-10 mt-3 inline-flex items-center max-lg:hidden gap-2.5 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-transform duration-500 [transform:translateZ(60px)] hover:scale-[1.03] active:scale-[0.97]`}
     >
       <RefreshCw size={16} aria-hidden className="transition-transform duration-700" style={{ transform: `rotate(${turns * 360}deg)` }} />
       New photo

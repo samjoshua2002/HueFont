@@ -75,13 +75,35 @@ const withUtm = (url: string) => url + (url.includes("?") ? "&" : "?") + UTM;
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const cache = new Map<string, { at: number; photos: Cached[] }>();
 
-async function searchUnsplash(theme: Theme, color: UnsplashColor): Promise<Cached[]> {
-  const key = `${theme}:${color}`;
+/**
+ * How light or deep the palette is as a whole. Unsplash colour filters ignore lightness, so a pastel pink
+ * palette would otherwise get saturated red photos; the tone goes into the search words instead.
+ */
+type Tone = "pastel" | "dark" | "";
+function toneFor(palette: string[]): Tone {
+  // Colours come biggest first, so the main ones count most: a pale photo with a few dark details is still pale.
+  let sum = 0;
+  let weight = 0;
+  palette.forEach((hex, i) => {
+    const w = palette.length - i;
+    sum += toHsl(hexToRgb(hex))[2] * w;
+    weight += w;
+  });
+  const avg = sum / weight;
+  if (avg > 0.64) return "pastel";
+  if (avg < 0.3) return "dark";
+  return "";
+}
+
+async function searchUnsplash(theme: Theme, color: UnsplashColor, tone: Tone): Promise<Cached[]> {
+  const key = `${theme}:${color}:${tone}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.photos;
 
   const { keyword, orientation } = PHOTO_THEMES[theme];
-  const query = `${COLOUR_WORDS[color]} ${keyword}`;
+  // "pastel red" finds little; pale reds are what people call pink.
+  const word = tone === "pastel" && color === "red" ? "pink" : COLOUR_WORDS[color];
+  const query = [tone && !(tone === "dark" && color === "black") ? tone : "", word, keyword].filter(Boolean).join(" ");
   const params = new URLSearchParams({ query, color, orientation, per_page: "30", content_filter: "high" });
   const res = await fetch(`https://api.unsplash.com/search/photos?${params}`, {
     headers: { Authorization: `Client-ID ${env.unsplashAccessKey}`, "Accept-Version": "v1" },
@@ -160,7 +182,10 @@ export async function photoRoutes(app: FastifyInstance) {
       }
 
       const filters = filtersFor(palette);
-      const results = await Promise.all(filters.map((f) => searchUnsplash(theme, f)));
+      const tone = toneFor(palette);
+      // Toned searches ("pastel pink …") can come back thin, so the plain ones join in and the ranking sorts it out.
+      const tones: Tone[] = tone ? [tone, ""] : [""];
+      const results = await Promise.all(filters.flatMap((f) => tones.map((t) => searchUnsplash(theme, f, t))));
       const seen = new Set<string>();
       const photos = results
         .flat()
@@ -172,7 +197,7 @@ export async function photoRoutes(app: FastifyInstance) {
         }))
         .sort((a, b) => a.distance - b.distance)
         .slice(0, 15);
-      return { palette, theme, filters, photos };
+      return { palette, theme, filters, tone, photos };
     },
   );
 }

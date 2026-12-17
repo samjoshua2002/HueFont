@@ -218,3 +218,25 @@ export function useAccentHex(fallback = "#FF3326"): string {
   }, [fallback]);
   return hex;
 }
+
+/**
+ * A button colour for a set of picked colours: the most vivid one, shaded until it reads on the page
+ * (light or dark), with black or white text on it. Null when every colour is grey.
+ */
+export function accentFor(hexes: string[], theme: "dark" | "light"): { fill: string; ink: string } | null {
+  let best: HSL | null = null;
+  let score = 0.12;
+  for (const hex of hexes) {
+    const n = parseInt(hex.slice(1), 16);
+    const hsl = rgbToHsl((n >> 16) & 255, (n >> 8) & 255, n & 255);
+    const s = hsl[1] * (1 - Math.abs(hsl[2] - 0.5));
+    if (s > score) [score, best] = [s, hsl];
+  }
+  if (!best) return null;
+  const sat = Math.max(best[1], 0.45);
+  const fill =
+    theme === "dark"
+      ? readableShade(best[0], sat, "#000", Math.max(best[2], 0.5), +1)
+      : readableShade(best[0], sat, "#fff", Math.min(best[2], 0.5), -1);
+  return { fill: css(fill), ink: contrast(fill, [0, 0, 0]) >= contrast(fill, [0, 0, 1]) ? "#000" : "#fff" };
+}
