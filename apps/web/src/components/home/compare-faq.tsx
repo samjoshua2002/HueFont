@@ -1,47 +1,60 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 const FAQ: [string, string][] = [
   [
-    "Is HueFont free?",
-    "Yes. There's no account and no limit beyond a fair-use rate limit that keeps the server healthy for everyone.",
+    "What tools does HueFont offer today, and what is coming next?",
+    "Today HueFont provides a live Website Brand Inspector that scans any public URL for rendered fonts, type scales, area-weighted color palettes, and logos/SVGs. Next on our roadmap is Color Extractor from Image—letting you extract palettes and tokens directly from PNG, JPG, WebP, or SVG files—followed by WCAG contrast auditing and Figma variable syncing.",
   ],
   [
-    "Can I download the font files?",
-    "No, and that's on purpose. Most commercial fonts are licensed per site, so HueFont names each font, says where it comes from and links to it when it's free on Google Fonts.",
+    "How will Color Extractor from Image work?",
+    "You'll be able to drop any photo, artwork, brand moodboard, or screenshot into HueFont and immediately receive dominant and accent swatches ranked by pixel share, alongside copy-ready HEX, OKLCH, CSS custom properties, and Tailwind @theme tokens.",
   ],
   [
-    "Why does a site fail to scan?",
-    "Some sites block automated visits, sit behind a login, or take too long to load. HueFont tells you which one happened.",
+    "Is HueFont free to use?",
+    "Yes. Website scanning is free with no account required, subject only to fair-use rate limits so the inspection service stays fast and reliable for everyone.",
   ],
   [
-    "How accurate is it?",
-    "HueFont reads the computed style of every visible element, the same values your browser's developer tools show. Colours are weighted by how much of the page they cover, so a one-pixel border doesn't outrank the background.",
+    "Can I download commercial font files from scanned websites?",
+    "No, and that's intentional. Most commercial typefaces are licensed per website, so HueFont reports the active font family, weights, and source—and links directly to Google Fonts when a typeface is free and open-source.",
   ],
   [
-    "Can I use the logos I download?",
-    "They belong to their owners. Use them for reference, mockups, pitches and competitor research, not as your own branding.",
+    "How accurate are the extracted colors and type sizes?",
+    "HueFont renders the target site in a real Chromium browser and reads computed styles from visible DOM elements—the exact values rendered on screen. Colors are weighted by visible page area so a 1px hairline border never outranks your main background or accent.",
   ],
   [
-    "Do you store the sites I scan?",
-    "Results are cached in memory for up to an hour so repeat scans are instant, then they're gone. Nothing is tied to you.",
+    "Do you store the websites I inspect?",
+    "Completed reports may stay cached in temporary server memory for up to one hour so repeat lookups load immediately, then they expire automatically. Nothing is tied to a personal profile.",
   ],
 ];
 
 export function Faq() {
   return (
-    <section id="faq" className="scroll-mt-16 overflow-hidden bg-white px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
-        <h2 className="display min-w-0 text-[clamp(2.2rem,5vw,4.8rem)]">Questions</h2>
-        <div className="min-w-0 border-t border-black">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group border-b border-black">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium sm:gap-6 sm:py-6 sm:text-xl [&::-webkit-details-marker]:hidden">
-                {q}
-                <Plus size={22} strokeWidth={1.5} aria-hidden className="shrink-0 transition-transform duration-300 group-open:rotate-45" />
+    <section id="faq" className="scroll-mt-20 border-t border-black/8 bg-studio px-5 py-20 text-black sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+      <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:gap-16">
+        <div>
+          <h2 className="display text-[clamp(1.85rem,3.6vw,2.75rem)] leading-[1.06] text-black">
+            We answered your questions
+          </h2>
+          <p className="mt-3 max-w-[34ch] text-sm text-graphite sm:text-base">
+            Everything about live website scanning today and the new tools arriving on HueFont soon.
+          </p>
+        </div>
+
+        <div className="divide-y divide-black/12 border-y border-black/12">
+          {FAQ.map(([q, a], idx) => (
+            <details key={q} open={idx === 0} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-black sm:text-lg [&::-webkit-details-marker]:hidden">
+                <span>{q}</span>
+                <ChevronDown
+                  size={18}
+                  strokeWidth={1.75}
+                  aria-hidden
+                  className="shrink-0 text-graphite transition-transform duration-200 group-open:rotate-180"
+                />
               </summary>
-              <p className="max-w-[64ch] pb-6 text-base text-graphite sm:pb-7 sm:text-lg">{a}</p>
+              <p className="max-w-[66ch] pb-6 text-sm leading-relaxed text-graphite sm:text-[0.95rem]">{a}</p>
             </details>
           ))}
         </div>

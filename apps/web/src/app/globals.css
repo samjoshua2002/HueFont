@@ -14,6 +14,15 @@
   --color-rule: #c4c4c4;
   --color-well: #d6d6d6;
 
+  /* Studio landing palette */
+  --color-studio: #f5f4f1;
+  --color-studio-well: #eae8e3;
+  --color-obsidian: #111113;
+  --color-obsidian-card: #19191d;
+  --color-plum-deep: #180911;
+  --color-plum-mid: #4e1c31;
+  --color-plum-rose: #9d3f5e;
+
   --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
 
   /* Modular scale, ratio 1.25 from a 16px base */
@@ -85,6 +94,13 @@
   }
   .numeric {
     font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
   .checker {
     background-color: #f2f2f2;

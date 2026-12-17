@@ -11,15 +11,15 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
-    default: "HueFont — see the fonts and colours of any website",
+    default: "HueFont — Website Brand Inspector & Upcoming Creative Tools",
     template: "%s — HueFont",
   },
   description:
-    "Paste a website address to see its fonts, type sizes, colour palette and logos. Download everything as a brand kit.",
+    "Inspect the fonts, type scale, colour palette and logos of any website—plus upcoming creative tools starting with Color Extractor from Image.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#e6e6e6",
+  themeColor: "#180911",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
