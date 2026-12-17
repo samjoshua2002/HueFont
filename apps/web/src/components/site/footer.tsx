@@ -57,6 +57,9 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
           <Link href="/#faq" className="hover:text-white">
             FAQ
           </Link>
+          <Link href="/contact" className="hover:text-white">
+            Contact us
+          </Link>
           <Link href="/privacy" className="hover:text-white">
             Privacy Policy
           </Link>

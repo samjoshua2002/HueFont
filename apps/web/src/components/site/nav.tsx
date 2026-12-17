@@ -16,9 +16,9 @@ const TOOL_LINKS = [
 ];
 
 /**
- * Fixed top navigation containing the HueFont logo and the two core tools
- * (Style Scanner & Image Color Extractor). Transparent with white text over
- * dark heroes, and solid white with black text on scroll or when `solid` is true.
+ * Fixed top navigation containing the HueFont logo on the left, with the two
+ * core tools (Style Scanner & Image Color Extractor) and Contact us CTA aligned
+ * on the right. Transparent over dark heroes, solid white on scroll or `solid`.
  */
 export function Nav({ children, solid = false }: { children?: React.ReactNode; solid?: boolean }) {
   const pathname = usePathname() ?? "/";
@@ -46,32 +46,43 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
       <div className="pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-2 md:flex">
-          {TOOL_LINKS.map((l) => {
-            const active = l.match(pathname);
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-full px-4 py-1.5 text-[0.92rem] font-medium transition-colors ${
-                  active
-                    ? isSolid
-                      ? "bg-black text-white"
-                      : "bg-white text-black"
-                    : isSolid
-                      ? "text-black/75 hover:bg-black/5 hover:text-black"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {l.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <nav aria-label="Main" className="hidden items-center gap-1.5 md:flex">
+            {TOOL_LINKS.map((l) => {
+              const active = l.match(pathname);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-full px-4 py-1.5 text-[0.92rem] font-medium transition-colors ${
+                    active
+                      ? isSolid
+                        ? "bg-black/10 text-black"
+                        : "bg-white/15 text-white"
+                      : isSolid
+                        ? "text-black/75 hover:bg-black/5 hover:text-black"
+                        : "text-white/80 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
           {children}
+
+          <Link
+            href="/contact"
+            aria-current={pathname === "/contact" ? "page" : undefined}
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity hover:opacity-90 sm:px-4.5 sm:py-2 ${
+              isSolid ? "bg-black text-white" : "bg-white text-black"
+            }`}
+          >
+            Contact us
+          </Link>
+
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
@@ -113,6 +124,22 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
                 </li>
               );
             })}
+            <li>
+              <Link
+                href="/contact"
+                onClick={() => setMobileOpen(false)}
+                aria-current={pathname === "/contact" ? "page" : undefined}
+                className={`block rounded-xl px-3.5 py-2.5 ${
+                  pathname === "/contact"
+                    ? isSolid
+                      ? "bg-black text-white"
+                      : "bg-white text-black"
+                    : "opacity-85 hover:opacity-100"
+                }`}
+              >
+                Contact us
+              </Link>
+            </li>
           </ul>
         </nav>
       )}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { Check, Search, Upload, X } from "lucide-react";
+import { Check, Code2, Lock, Pipette, Search, Sparkles, Upload, X } from "lucide-react";
 import { deltaE, hexToRgb, hslToHex, quantize, rgbToHex, toCmyk, toHsl } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
 import { SideRays } from "@/components/fx/side-rays";
@@ -263,6 +263,7 @@ export function ImageColours() {
             <PreviewCard />
           </div>
         </main>
+        <AboutImageTool />
         <CtaFooter showCta={false} />
       </>
     );
@@ -376,6 +377,7 @@ export function ImageColours() {
         />
       )}
     </main>
+    <AboutImageTool />
     <CtaFooter showCta={false} />
     </>
   );
@@ -596,5 +598,83 @@ function ExportMenu({ picks }: { picks: string[] }) {
         JSON
       </CopyButton>
     </div>
+  );
+}
+
+const ABOUT_CARDS = [
+  {
+    icon: Sparkles,
+    title: "6 main colours automatically",
+    body: "Uses median-cut quantization and perceptual colour spacing to isolate distinct primary and accent shades from any image.",
+  },
+  {
+    icon: Pipette,
+    title: "11×11 pixel eyedropper loupe",
+    body: "Inspect individual pixels with keyboard or pointer precision, or hold Shift to average a 9×9 area under the cursor.",
+  },
+  {
+    icon: Code2,
+    title: "Every format & code export",
+    body: "Get HEX, RGB, HSL, and CMYK values on one click, plus ready-to-paste CSS variables, Tailwind @theme, and JSON.",
+  },
+  {
+    icon: Lock,
+    title: "100% private in your browser",
+    body: "Canvas sampling runs locally on your device—your photos, screenshots, and logos are never uploaded to a server.",
+  },
+];
+
+const HOW_STEPS = [
+  ["01", "Drop, paste, or choose an image", "Load any PNG, JPG, WebP, or SVG up to 10 MB—or paste directly from your clipboard with Ctrl + V."],
+  ["02", "Explore extracted spots & sample pixels", "Review the six main colours found automatically, or click anywhere on the canvas to add up to 12 custom picks."],
+  ["03", "Build harmonies & export tokens", "Generate complementary, analogous, triadic, and shade palettes, browse matching photos, or copy CSS/Tailwind/JSON."],
+] as const;
+
+function AboutImageTool() {
+  return (
+    <section aria-labelledby="about-image-tool-heading" className="border-t border-black/10 bg-booth px-5 py-20 text-black sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+      <div className="mx-auto max-w-[1400px]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-graphite">About the tool</p>
+            <h2 id="about-image-tool-heading" className="display mt-3 text-[clamp(2.1rem,5vw,72px)]">
+              Built for fast, accurate colour extraction.
+            </h2>
+          </div>
+          <p className="max-w-[46ch] text-base text-graphite sm:text-lg lg:justify-self-end">
+            Turn any photo, UI screenshot, or brand graphic into clean palettes, colour codes, and production CSS tokens in seconds.
+          </p>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {ABOUT_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <article key={card.title} className="flex flex-col justify-between rounded-3xl border border-black bg-white p-6 sm:p-7">
+                <div>
+                  <span className="inline-flex size-10 items-center justify-center rounded-xl border border-black/15 bg-booth/60 text-black">
+                    <Icon size={18} strokeWidth={1.8} aria-hidden />
+                  </span>
+                  <h3 className="mt-5 text-lg font-semibold tracking-tight text-black">{card.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-graphite">{card.body}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 rounded-3xl border border-black bg-white p-6 sm:p-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
+            {HOW_STEPS.map(([num, title, body]) => (
+              <div key={num} className="flex flex-col gap-2">
+                <span className="numeric font-mono text-xs font-semibold text-graphite">{num}</span>
+                <h3 className="text-base font-semibold text-black">{title}</h3>
+                <p className="text-sm leading-relaxed text-graphite">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
