@@ -1,144 +1,77 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { LogoMark, Wordmark } from "@/components/brand/logo";
+import { useRef } from "react";
+import { LogoMark } from "@/components/brand/logo";
+import { SideRays } from "@/components/fx/side-rays";
+import { UrlForm } from "@/components/url-form";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { handleHashLinkClick } from "@/lib/smooth-scroll";
 
-const COLUMNS = [
-  {
-    heading: "Tools",
-    links: [
-      { label: "Website Inspector", href: "/#inspect" },
-      { label: "Image Color Extractor (Soon)", href: "/#tools" },
-      { label: "Type Scale Analyzer", href: "/#features" },
-      { label: "Brand Asset Kit", href: "/#features" },
-    ],
-  },
-  {
-    heading: "Exports",
-    links: [
-      { label: "CSS Variables", href: "/#exports" },
-      { label: "Tailwind @theme", href: "/#exports" },
-      { label: "JSON Tokens", href: "/#how" },
-      { label: "Brand Kit ZIP", href: "/#how" },
-    ],
-  },
-  {
-    heading: "Explore",
-    links: [
-      { label: "Studio Showcase", href: "/#how" },
-      { label: "Tools Roadmap", href: "/#roadmap" },
-      { label: "FAQ", href: "/#faq" },
-    ],
-  },
-  {
-    heading: "Legal",
-    links: [
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Use", href: "/terms" },
-    ],
-  },
-];
-
-/** Atmospheric closing banner + multi-column footer. */
+/** Closing call to action and footer. The giant wordmark shifts weight across its halves as it scrolls in. */
 export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
-  return (
-    <footer className="bg-[#0d0d0f] text-white">
-      {showCta && (
-        <div
-          className="relative isolate flex min-h-[21rem] items-center justify-center overflow-hidden px-5 py-20 text-center sm:min-h-[24rem] sm:px-8"
-          style={{
-            background:
-              "linear-gradient(125deg, #271b2d 0%, #5b2c43 38%, #a64d57 72%, #df8966 100%)",
-          }}
-        >
-          {/* Subtle atmospheric horizon cliff silhouette */}
-          <svg
-            viewBox="0 0 1440 360"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
-            aria-hidden
-          >
-            <path d="M0 320 L780 315 L980 230 L1140 245 L1260 190 L1440 220 L1440 360 L0 360 Z" fill="#0d0d0f" />
-            <line x1="0" y1="305" x2="720" y2="0" stroke="white" strokeOpacity="0.18" strokeWidth="1" />
-          </svg>
+  const root = useRef<HTMLElement>(null);
 
-          <div className="relative z-10 mx-auto max-w-[38rem]">
-            <h2 className="display text-[clamp(2.2rem,5vw,3.75rem)] leading-[1.02] text-white">
-              Inspect with HueFont
-            </h2>
-            <p className="mx-auto mt-3 max-w-[44ch] text-sm text-white/85 sm:text-base">
-              Scan live websites in seconds—and stay ready for Color Extractor from Image and upcoming tools.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/#inspect"
-                onClick={(e) => handleHashLinkClick(e, "/#inspect")}
-                className="inline-flex items-center gap-2 rounded-full bg-[#111113] px-6 py-2.5 text-xs font-semibold text-white shadow-lg transition-opacity hover:opacity-90 sm:text-sm"
-              >
-                Inspect a website
-                <ArrowUpRight size={15} aria-hidden />
-              </Link>
-              <Link
-                href="/#tools"
-                onClick={(e) => handleHashLinkClick(e, "/#tools")}
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/25 px-5 py-2.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/45 sm:text-sm"
-              >
-                See upcoming tools
-              </Link>
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.fromTo(
+        ".footer-hue",
+        { "--wght": 200 },
+        { "--wght": 800, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+      );
+      gsap.fromTo(
+        ".footer-font",
+        { "--wght": 800 },
+        { "--wght": 200, ease: "none", scrollTrigger: { trigger: ".footer-word", start: "top bottom", end: "bottom bottom", scrub: true } },
+      );
+    },
+    { scope: root },
+  );
+
+  return (
+    <footer ref={root} className="relative isolate overflow-hidden bg-black text-white">
+      {showCta && (
+        <>
+          <SideRays intensity={0.85} />
+          <div className="relative mx-auto max-w-[1400px] px-5 pb-14 pt-20 sm:px-8 sm:pb-16 sm:pt-28 lg:px-12 lg:pt-32">
+            <h2 className="display max-w-[14ch] text-[clamp(2.2rem,6.5vw,6.4rem)]">See what your favourite site is made of.</h2>
+            <div className="mt-8 max-w-[44rem] sm:mt-10">
+              <UrlForm tone="dark" />
             </div>
           </div>
-        </div>
+        </>
       )}
 
-      <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-14 sm:px-8 lg:px-12 lg:pt-16">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.45fr_repeat(4,1fr)]">
-          {/* Brand Summary */}
-          <div>
-            <Link
-              href="/"
-              onClick={(e) => handleHashLinkClick(e, "/")}
-              className="inline-flex items-center gap-2.5 text-white"
-            >
-              <LogoMark size={24} className="text-white" />
-              <Wordmark size="text-[1.35rem]" />
-            </Link>
-            <p className="mt-4 max-w-[30ch] text-xs leading-relaxed text-white/60 sm:text-sm">
-              Visual brand inspection and extraction tools for designers and developers. Live website scans today, image color tools next.
-            </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-[11px] text-white/75">
-              <span className="size-1.5 rounded-full bg-rose-400" aria-hidden />
-              Next: Color Extractor from Image
-            </div>
-          </div>
-
-          {/* Link Columns */}
-          {COLUMNS.map((col) => (
-            <div key={col.heading}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-white/45">{col.heading}</h3>
-              <ul className="mt-4 space-y-2.5 text-xs text-white/75 sm:text-[13px]">
-                {col.links.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      onClick={(e) => handleHashLinkClick(e, item.href)}
-                      className="transition-colors hover:text-white"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      <div className="relative mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-6 border-t border-white/15 px-5 py-8 text-sm text-white/60 sm:px-8 lg:px-12">
+        <div className="flex items-center gap-3">
+          <LogoMark size={22} className="text-white" />
+          <span>Fonts and colours from any website.</span>
         </div>
-
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} HueFont. Fonts, colors, and brand inspection tools.</p>
-          <p>Live site inspector · Expanding creative toolkit</p>
-        </div>
+        <nav aria-label="Footer" className="flex flex-wrap gap-6">
+          <Link href="/#features" onClick={(e) => handleHashLinkClick(e, "/#features")} className="hover:text-white">
+            Features
+          </Link>
+          <Link href="/#faq" onClick={(e) => handleHashLinkClick(e, "/#faq")} className="hover:text-white">
+            FAQ
+          </Link>
+          <Link href="/privacy" className="hover:text-white">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-white">
+            Terms
+          </Link>
+        </nav>
       </div>
+
+      <p className="footer-word relative select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center leading-[0.78] text-white" aria-hidden>
+        <span className="footer-hue var-type inline-block text-[21vw]" style={{ "--wght": 800 } as React.CSSProperties}>
+          Hue
+        </span>
+        <span className="footer-font var-type inline-block text-[21vw]" style={{ "--wght": 200 } as React.CSSProperties}>
+          Font
+        </span>
+      </p>
     </footer>
   );
 }

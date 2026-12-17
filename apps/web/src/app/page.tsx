@@ -1,13 +1,8 @@
-import { BentoShowcase } from "@/components/home/bento-showcase";
 import { Faq } from "@/components/home/compare-faq";
-import { EnginesStrip } from "@/components/home/engines-strip";
+import { Exports } from "@/components/home/exports";
+import { Features } from "@/components/home/features";
 import { Hero } from "@/components/home/hero";
-import { PlatformDark } from "@/components/home/platform-dark";
-import { StudioCarousel } from "@/components/home/studio-carousel";
-import { SuiteShowcase } from "@/components/home/suite-showcase";
-import { ToolkitTiers } from "@/components/home/toolkit-tiers";
-import { ToolsRoadmap } from "@/components/home/tools-roadmap";
-import { UseCases } from "@/components/home/use-cases";
+import { ScanDemo } from "@/components/home/scan-demo";
 import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
 
@@ -17,14 +12,9 @@ export default function HomePage() {
       <Nav />
       <main>
         <Hero />
-        <SuiteShowcase />
-        <EnginesStrip />
-        <BentoShowcase />
-        <ToolsRoadmap />
-        <UseCases />
-        <StudioCarousel />
-        <PlatformDark />
-        <ToolkitTiers />
+        <Features />
+        <ScanDemo />
+        <Exports />
         <Faq />
       </main>
       <CtaFooter />
