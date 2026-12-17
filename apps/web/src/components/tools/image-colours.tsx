@@ -407,33 +407,46 @@ function Loupe({ canvasRef, hex, left, top }: { canvasRef: React.RefObject<HTMLC
 }
 
 /** A still of the tool at work, so the empty page shows what you will get. */
+/** Sample photo (Unsplash, free licence) and colours sampled from its pixels. */
+const PREVIEW_PHOTO = "https://images.unsplash.com/photo-1623934786910-fe4c738e03fa?w=1200&q=80&auto=format&fit=crop";
+const PREVIEW_SPOTS = [
+  { hex: "#832832", left: 20, top: 25 },
+  { hex: "#5C1B23", left: 8, top: 62 },
+  { hex: "#BCB9C6", left: 50, top: 37 },
+  { hex: "#26252D", left: 50, top: 58 },
+  { hex: "#492F32", left: 30, top: 88 },
+  { hex: "#6C1920", left: 76, top: 42 },
+];
+
 function PreviewCard() {
-  const colours = ["#0A0A0A", "#3A3A3A", "#FF3326", "#8F8F8F", "#C4C4C4", "#EDEDED"];
+  const [main] = PREVIEW_SPOTS;
   return (
     <div className="relative hidden lg:block" aria-hidden>
-      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/80 p-4 shadow-[var(--shadow-float)] backdrop-blur-md">
-        <div
-          className="relative aspect-[4/3] overflow-hidden rounded-2xl"
-          style={{ background: "linear-gradient(180deg,#EDEDED 0%,#C4C4C4 38%,#8F8F8F 52%,#FF3326 60%,#3A3A3A 74%,#0A0A0A 100%)" }}
-        >
-          <span className="absolute left-[58%] top-[44%] grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[#8F8F8F] shadow-[0_0_0_1px_#000,0_12px_30px_rgba(0,0,0,.35)]">
-            <Search size={24} strokeWidth={2.4} className="text-white" />
-          </span>
-          <span className="absolute left-[58%] top-[44%] mt-14 -translate-x-1/2 rounded-full bg-black px-2.5 py-1 font-mono text-[13px] text-white">
-            #8F8F8F
-          </span>
-          {[["22%", "14%"], ["70%", "30%"], ["30%", "60%"], ["80%", "82%"]].map(([l, t]) => (
-            <span key={l + t} className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white" style={{ left: l, top: t }} />
+      <div className="rounded-[28px] border border-white/10 bg-white/[0.04] p-3">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-neutral-900">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={PREVIEW_PHOTO} alt="" className="size-full object-cover" />
+          {PREVIEW_SPOTS.map((p) => (
+            <span
+              key={p.hex}
+              className="absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_6px_rgba(0,0,0,0.35)]"
+              style={{ left: `${p.left}%`, top: `${p.top}%`, background: p.hex }}
+            />
           ))}
+          <span
+            className="absolute flex -translate-y-1/2 items-center gap-2 rounded-full bg-white/90 py-1 pl-1 pr-3 text-[13px] font-medium text-black shadow-[0_4px_16px_rgba(0,0,0,0.2)] backdrop-blur"
+            style={{ left: `calc(${main.left}% + 18px)`, top: `${main.top}%` }}
+          >
+            <span className="size-5 rounded-full" style={{ background: main.hex }} />
+            {main.hex}
+          </span>
         </div>
-        <div className="mt-4 flex h-12 overflow-hidden rounded-xl">
-          {colours.map((c) => (
-            <span key={c} className="flex-1" style={{ background: c }} />
-          ))}
-        </div>
-        <div className="numeric mt-2.5 flex justify-between font-mono text-xs text-white/50">
-          {colours.map((c) => (
-            <span key={c}>{c}</span>
+        <div className="grid grid-cols-6 gap-2 px-1 pb-1 pt-3">
+          {PREVIEW_SPOTS.map((p) => (
+            <div key={p.hex} className="min-w-0">
+              <span className="block h-10 rounded-xl" style={{ background: p.hex }} />
+              <span className="numeric mt-1.5 block truncate text-[11px] text-white/55">{p.hex}</span>
+            </div>
           ))}
         </div>
       </div>
