@@ -7,6 +7,7 @@ import { Nav } from "@/components/site/nav";
 export const metadata: Metadata = {
   title: "Terms of Use",
   description: "Terms for using HueFont, inspected assets, font licensing, and fair use.",
+  alternates: { canonical: "/terms" },
 };
 
 const SECTIONS = [

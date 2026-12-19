@@ -7,11 +7,12 @@ type Props = { searchParams: Promise<{ url?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { url } = await searchParams;
-  if (!url) return {};
+  if (!url) return { robots: { index: false, follow: false } };
   const host = hostOf(url);
   return {
     title: `Fonts and colours of ${host}`,
     description: `See the fonts, type scale, colour palette and logos used on ${host}.`,
+    robots: { index: false, follow: false },
   };
 }
 

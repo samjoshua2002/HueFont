@@ -7,6 +7,7 @@ import { Nav } from "@/components/site/nav";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How HueFont handles website scans, temporary caching, and browser storage.",
+  alternates: { canonical: "/privacy" },
 };
 
 const SECTIONS = [
