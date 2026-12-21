@@ -240,10 +240,6 @@
   --color-black: #000;
   --color-white: #fff;
 }
-/* The two tool cards are outlined on the grey band in light mode; in dark mode they sit on the page without one. */
-:root:not([data-theme="light"]) .tool-card {
-  border-color: transparent;
-}
 /* A card that is black on a white section in light mode; in dark mode it is raised in dark grey instead of turning white. */
 :root:not([data-theme="light"]) .surface-raised {
   --color-black: #161616;

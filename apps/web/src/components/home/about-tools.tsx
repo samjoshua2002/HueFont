@@ -43,7 +43,7 @@ export function AboutTools() {
 
         <div className="tool-cards-grid mt-12 grid grid-cols-1 gap-6 sm:mt-16 lg:grid-cols-2">
           {/* Card 1: Style Scanner */}
-          <article className="tool-card flex flex-col justify-between rounded-3xl border border-black bg-white p-7 transition-transform duration-500 hover:-translate-y-1 sm:p-10">
+          <article className="tool-card flex flex-col justify-between rounded-3xl bg-white p-7 transition-transform duration-500 hover:-translate-y-1 sm:p-10">
             <div>
               <div className="flex items-center justify-between gap-4">
                 <span className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-1 text-xs font-medium text-graphite">
@@ -89,7 +89,7 @@ export function AboutTools() {
           </article>
 
           {/* Card 2: Image Color Extractor */}
-          <article className="tool-card surface-dark flex flex-col justify-between rounded-3xl border border-black bg-black p-7 text-white transition-transform duration-500 hover:-translate-y-1 sm:p-10">
+          <article className="tool-card surface-dark flex flex-col justify-between rounded-3xl bg-black p-7 text-white transition-transform duration-500 hover:-translate-y-1 sm:p-10">
             <div>
               <div className="flex items-center justify-between gap-4">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/75">
