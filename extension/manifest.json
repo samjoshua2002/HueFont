@@ -45,7 +45,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "panel.html"
+        "panel.html",
+        "popup.html"
       ],
       "matches": [
         "<all_urls>"

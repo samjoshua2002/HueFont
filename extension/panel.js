@@ -23,6 +23,9 @@ async function copy(text, label) {
   toast(`Copied ${label}`);
 }
 
+document.getElementById("back").addEventListener("click", () => {
+  location.href = inPopup ? "popup.html" : "popup.html?panel=1";
+});
 document.getElementById("close").addEventListener("click", () => {
   if (inPopup) location.href = "popup.html";
   else parent.postMessage("huefont:close", "*");
@@ -162,7 +165,16 @@ function renderAssets() {
         </div>`,
       )
       .join("")}</div>`;
-  box.querySelectorAll(".asset img").forEach((img) => (img.onerror = () => img.closest(".asset").remove()));
+  box.querySelectorAll(".asset img").forEach((img) => {
+    img.addEventListener("error", () => {
+      if (!img.dataset.proxied && img.src && !img.src.startsWith("data:")) {
+        img.dataset.proxied = "1";
+        img.src = `${HUEFONT_API}/v1/asset?${new URLSearchParams({ url: img.src })}`;
+        return;
+      }
+      img.closest(".asset")?.remove();
+    });
+  });
   box.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => ((filter = b.dataset.f), renderAssets())));
   box.querySelector("#select-all").addEventListener("click", () => {
     list.forEach((a) => (allPicked ? picked.delete(a.i) : picked.add(a.i)));

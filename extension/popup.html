@@ -6,12 +6,9 @@
 <link rel="stylesheet" href="ui.css">
 <style>
   body { width: 400px; }
+  body.in-panel { width: 100%; min-height: 100%; }
   .wrap { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 10px; }
   .card { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: #161616; border: 1px solid #2a2a2a; }
-  .thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .thumbs button { height: 50px; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: #262626; color: #cfcfcf; font-weight: 600; font-size: 13px; transition: transform .2s; }
-  .thumbs button:hover { transform: translateY(-2px); }
-  .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .primary { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); text-align: left; }
   .primary:hover { filter: brightness(1.08); }
   .primary span { flex: 1; display: flex; flex-direction: column; gap: 1px; }
@@ -43,18 +40,19 @@
       <span class="mark" aria-hidden="true"><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i></span>
       <span>Hue<b>Font</b></span>
     </a>
-    <span class="muted small" id="host"></span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="muted small" id="host"></span>
+      <button class="round" id="close-panel" type="button" aria-label="Close" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
   </div>
 
   <div class="wrap">
     <section class="card" id="page-card">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
-        <span style="font-size:13px;font-weight:600" id="count">Looking for images…</span>
-      </div>
-      <div class="thumbs" id="thumbs"></div>
       <button class="primary" id="pick" type="button">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-5-5L5 21"></path></svg>
-        <span><b>Pick an image on this page</b><small>Or tap a thumbnail above</small></span>
+        <span><b>Pick an image on this page</b><small>Click any picture on the site</small></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
       </button>
     </section>

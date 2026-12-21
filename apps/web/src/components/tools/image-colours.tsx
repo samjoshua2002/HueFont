@@ -404,7 +404,6 @@ export function ImageColours() {
         />
       )}
     </main>
-    <AboutImageTool />
     <CtaFooter showCta={false} />
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { API_URL } from "@/lib/api";
 
 /** Website use cases. Keys match the API; each is searched with keywords tuned for site imagery. */
@@ -46,12 +46,41 @@ export function PhotoSuggestions({ colors, onUse }: { colors: string[]; onUse?: 
   const [attempt, setAttempt] = useState(0);
   const key = colors.map((c) => c.slice(1)).join(",");
   const [theme, setTheme] = useState<PhotoTheme>("hero");
+  const [cache, setCache] = useState<{ key: string; attempt: number; byTheme: Partial<Record<PhotoTheme, Photo[]>> }>({
+    key,
+    attempt,
+    byTheme: {},
+  });
+  const cacheRef = useRef(cache);
   const [state, setState] = useState<{ status: "loading" | "done" | "error"; photos: Photo[]; error?: string }>({
     status: "loading",
     photos: [],
   });
 
+  const byTheme = cache.key === key && cache.attempt === attempt ? cache.byTheme : {};
+  const visibleThemes = PHOTO_THEMES.filter((t) => {
+    const cached = byTheme[t.key];
+    return cached === undefined || cached.length > 0;
+  });
+
   useEffect(() => {
+    const activeByTheme = cacheRef.current.key === key && cacheRef.current.attempt === attempt ? cacheRef.current.byTheme : {};
+    const existing = activeByTheme[theme];
+    if (existing !== undefined) {
+      if (existing.length === 0) {
+        const next = PHOTO_THEMES.find((t) => {
+          const list = activeByTheme[t.key];
+          return list === undefined || list.length > 0;
+        });
+        if (next && next.key !== theme) {
+          setTheme(next.key);
+          return;
+        }
+      }
+      setState({ status: "done", photos: existing });
+      return;
+    }
+
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setState((s) => ({ ...s, status: "loading" }));
@@ -61,7 +90,19 @@ export function PhotoSuggestions({ colors, onUse }: { colors: string[]; onUse?: 
         });
         const body = await res.json();
         if (!res.ok) throw new Error(body.error ?? "Couldn't load photos.");
-        setState({ status: "done", photos: body.photos });
+        const photos: Photo[] = body.photos ?? [];
+        const base = cacheRef.current.key === key && cacheRef.current.attempt === attempt ? cacheRef.current.byTheme : {};
+        const nextCache = { key, attempt, byTheme: { ...base, [theme]: photos } };
+        cacheRef.current = nextCache;
+        setCache(nextCache);
+        setState({ status: "done", photos });
+        if (photos.length === 0) {
+          const fallback = PHOTO_THEMES.find((t) => {
+            const list = nextCache.byTheme[t.key];
+            return list === undefined || list.length > 0;
+          });
+          if (fallback && fallback.key !== theme) setTheme(fallback.key);
+        }
       } catch (err) {
         if (controller.signal.aborted) return;
         const message = err instanceof TypeError ? "Couldn't reach HueFont's server. Check your connection and try again." : (err as Error).message;
@@ -73,6 +114,8 @@ export function PhotoSuggestions({ colors, onUse }: { colors: string[]; onUse?: 
       controller.abort();
     };
   }, [key, theme, attempt]);
+
+  if (state.status !== "error" && visibleThemes.length === 0) return null;
 
   return (
     <section aria-labelledby="photos-heading" className="border-t border-black pt-7">
@@ -90,7 +133,7 @@ export function PhotoSuggestions({ colors, onUse }: { colors: string[]; onUse?: 
       </div>
 
       <div role="group" aria-label="Photo theme" className="mt-4 flex flex-wrap gap-2">
-        {PHOTO_THEMES.map((t) => (
+        {visibleThemes.map((t) => (
           <button
             key={t.key}
             type="button"

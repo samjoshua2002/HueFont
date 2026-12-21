@@ -11,12 +11,26 @@ export const PHOTO_THEMES = {
   abstract: { keyword: "abstract", orientation: "landscape" },
   workspace: { keyword: "desk setup", orientation: "landscape" },
   technology: { keyword: "technology", orientation: "landscape" },
-  people: { keyword: "office team", orientation: "landscape" },
+  people: { keyword: "people portrait", orientation: "landscape" },
   product: { keyword: "product flat lay", orientation: "squarish" },
   architecture: { keyword: "architecture", orientation: "portrait" },
   nature: { keyword: "landscape", orientation: "landscape" },
 } as const;
 type Theme = keyof typeof PHOTO_THEMES;
+
+/**
+ * Unsplash partially matches multi-word queries and falls back to colour-only matches (e.g. purple buildings
+ * when searching "pastel purple office team"). Subject themes verify the photo description actually matches.
+ */
+const THEME_MATCH: Partial<Record<Theme, RegExp>> = {
+  abstract: /\b(abstract|gradient|texture|pattern|wave|waves|minimal|liquid|smoke|paint|render|3d|geometric|blur|ripple|light|glow|pastel|mesh)\b/i,
+  workspace: /\b(desk|workspace|office|laptop|computer|keyboard|monitor|notebook|study|workstation|table)\b/i,
+  technology: /\b(tech|technology|computer|laptop|phone|smartphone|screen|code|circuit|server|digital|robot|device|keyboard|hardware|cyber|electronic|vr|headset|camera|chip)\b/i,
+  people: /\b(person|people|woman|women|man|men|girl|boy|portrait|face|faces|team|teams|group|friends|colleague|coworker|worker|employee|human|smiling|smile|meeting|couple|student|designer|developer|model|lady|guy)\b/i,
+  product: /\b(product|bottle|cosmetic|skincare|shoe|watch|bag|box|packaging|headphones|cup|mug|jar|perfume|ceramic|gadget|flat lay|lipstick|serum|camera)\b/i,
+  architecture: /\b(building|buildings|architecture|facade|tower|skyscraper|bridge|interior|wall|stairs|staircase|hall|museum|concrete|arch|roof|window|house|structure)\b/i,
+  nature: /\b(nature|landscape|mountain|mountains|forest|tree|trees|ocean|sea|sky|cloud|clouds|sunset|sunrise|lake|river|flower|flowers|plant|leaf|leaves|desert|valley|hill|beach|water|field)\b/i,
+};
 
 /**
  * Unsplash matches short queries best, and its colour filter alone pulls in unrelated photos
@@ -115,21 +129,28 @@ async function searchUnsplash(theme: Theme, color: UnsplashColor, tone: Tone): P
   if (!res.ok) throw new ScanError("fetch_failed", "Couldn't load photos from Unsplash. Try again.", 502);
 
   const body = (await res.json()) as { results: UnsplashPhoto[] };
-  const photos = body.results.map((p) => {
-    const grid = blurhashColors(p.blur_hash ?? "");
-    return {
-      id: p.id,
-      grid: grid.length ? grid : [hexToRgb(p.color ?? "#808080")],
-      width: p.width,
-      height: p.height,
-      alt: p.alt_description ?? p.description ?? `${query} photo`,
-      thumb: p.urls.small,
-      full: p.urls.regular,
-      page: withUtm(p.links.html),
-      author: p.user.name,
-      authorUrl: withUtm(p.user.links.html),
-    };
-  });
+  const matcher = THEME_MATCH[theme];
+  const photos = body.results
+    .filter((p) => {
+      if (!matcher) return true;
+      const text = `${p.alt_description ?? ""} ${p.description ?? ""}`.trim();
+      return text.length > 0 && matcher.test(text);
+    })
+    .map((p) => {
+      const grid = blurhashColors(p.blur_hash ?? "");
+      return {
+        id: p.id,
+        grid: grid.length ? grid : [hexToRgb(p.color ?? "#808080")],
+        width: p.width,
+        height: p.height,
+        alt: p.alt_description ?? p.description ?? `${query} photo`,
+        thumb: p.urls.small,
+        full: p.urls.regular,
+        page: withUtm(p.links.html),
+        author: p.user.name,
+        authorUrl: withUtm(p.user.links.html),
+      };
+    });
   cache.set(key, { at: Date.now(), photos });
   return photos;
 }

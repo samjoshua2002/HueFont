@@ -64,7 +64,7 @@ export default function ExtensionPage() {
         </div>
       </header>
 
-      <main className="bg-booth px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+      <main className="border-t border-black/10 bg-white px-5 py-20 text-black sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto grid max-w-[1400px] gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
           <section aria-labelledby="what-heading">
             <h2 id="what-heading" className="display text-[clamp(1.9rem,3.4vw,2.6rem)]">
@@ -80,7 +80,7 @@ export default function ExtensionPage() {
             </div>
           </section>
 
-          <section aria-labelledby="install-heading" className="rounded-3xl bg-sheet p-7 sm:p-10">
+          <section aria-labelledby="install-heading" className="rounded-3xl border border-rule bg-sheet p-7 sm:p-10">
             <h2 id="install-heading" className="display text-[clamp(1.6rem,2.6vw,2rem)]">
               Install in three steps
             </h2>

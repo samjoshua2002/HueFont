@@ -1,5 +1,11 @@
-/* Toolbar popup: what's on this page, a drop box, and recent picks. */
+/* Toolbar popup: page actions, a drop box, and recent picks. */
 const $ = (id) => document.getElementById(id);
+const inPanel = new URLSearchParams(location.search).has("panel");
+if (inPanel) {
+  document.body.classList.add("in-panel");
+  $("close-panel").hidden = false;
+  $("close-panel").addEventListener("click", () => parent.postMessage("huefont:close", "*"));
+}
 let tab = null;
 
 function toast(text) {
@@ -10,12 +16,13 @@ function toast(text) {
   toast.t = setTimeout(() => t.classList.remove("on"), 1600);
 }
 
-/** Runs the picker in the tab, then closes the popup so the page is clickable. */
+/** Runs the picker in the tab, then closes the popup/panel so the page is clickable. */
 async function toPage(message) {
   if (!tab) return;
   const res = await chrome.runtime.sendMessage({ type: "to-page", tabId: tab.id, message });
   if (res?.error) return toast("This page can't be read.");
-  window.close();
+  if (inPanel) parent.postMessage("huefont:close", "*");
+  else window.close();
 }
 
 async function init() {
@@ -23,64 +30,14 @@ async function init() {
   try {
     $("host").textContent = new URL(tab.url).hostname.replace(/^www\./, "");
   } catch {}
-  let found = null;
   try {
-    [{ result: found }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: listImages });
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => Boolean(document.body) });
   } catch {
     $("page-card").hidden = true;
     $("tiles").hidden = true;
     $("blocked").hidden = false;
   }
-  if (found) showImages(found);
   showRecent();
-}
-
-/** Runs in the page: the pictures big enough to have a palette, biggest first. Tags each so it can be found again. */
-function listImages() {
-  const imgs = [...document.images]
-    .filter((i) => {
-      const r = i.getBoundingClientRect();
-      return i.complete && i.naturalWidth >= 64 && r.width >= 60 && r.height >= 60 && getComputedStyle(i).visibility !== "hidden";
-    })
-    .map((i) => ({ i, area: i.getBoundingClientRect().width * i.getBoundingClientRect().height }))
-    .sort((a, b) => b.area - a.area);
-  return {
-    total: imgs.length,
-    items: imgs.slice(0, 12).map(({ i }, k) => {
-      i.dataset.huefontI = String(k);
-      return { k, src: i.currentSrc || i.src, alt: i.alt || "" };
-    }),
-  };
-}
-
-function showImages({ total, items }) {
-  $("count").textContent = total === 0 ? "No images found on this page" : `${total} image${total === 1 ? "" : "s"} on this page`;
-  const box = $("thumbs");
-  box.hidden = total === 0;
-  const shown = items.slice(0, total > 5 ? 4 : 5);
-  box.innerHTML = "";
-  for (const it of shown) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.title = it.alt ? `Get colours: ${it.alt}` : "Get colours from this image";
-    b.setAttribute("aria-label", b.title);
-    const img = document.createElement("img");
-    img.src = it.src;
-    img.alt = "";
-    img.referrerPolicy = "no-referrer";
-    img.onerror = () => (img.style.display = "none");
-    b.append(img);
-    b.addEventListener("click", () => toPage({ type: "pick-index", i: it.k }));
-    box.append(b);
-  }
-  if (total > 5) {
-    const more = document.createElement("button");
-    more.type = "button";
-    more.textContent = `+${total - 4}`;
-    more.setAttribute("aria-label", "Pick from all images on the page");
-    more.addEventListener("click", () => toPage({ type: "start", mode: "image" }));
-    box.append(more);
-  }
 }
 
 async function showRecent() {
@@ -108,7 +65,7 @@ async function showRecent() {
     strip.innerHTML = r.palette.map((p) => `<i style="background:${p.hex}"></i>`).join("");
     text.append(label, strip);
     b.append(pic, text);
-    b.addEventListener("click", () => (location.href = `panel.html#${r.id}&popup`));
+    b.addEventListener("click", () => (location.href = inPanel ? `panel.html#${r.id}` : `panel.html#${r.id}&popup`));
     li.append(b);
     list.append(li);
   }
@@ -151,7 +108,7 @@ async function analyzeFile(file) {
     type: "save-result",
     result: { kind: "image", palette, site: file.name, thumb: thumb.toDataURL("image/jpeg", 0.86) },
   });
-  if (res?.id) location.href = `panel.html#${res.id}&popup`;
+  if (res?.id) location.href = inPanel ? `panel.html#${res.id}` : `panel.html#${res.id}&popup`;
 }
 
 const drop = $("drop");

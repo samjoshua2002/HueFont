@@ -333,37 +333,87 @@
     const seen = new Set();
     const nameOf = (url, fallback) => {
       try {
-        const last = decodeURIComponent(new URL(url, location.href).pathname.split("/").pop() || "");
+        const u = new URL(url, location.href);
+        const inner = u.searchParams.get("url");
+        const path = inner ? new URL(inner, u).pathname : u.pathname;
+        const last = decodeURIComponent(path.split("/").filter(Boolean).pop() || "");
         return (last && last.length < 80 ? last : fallback).replace(/[^\w.\- ]+/g, "-");
       } catch {
         return fallback;
       }
     };
     const add = (a) => {
-      if (!a.src || seen.has(a.src) || out.length >= 120) return;
+      if (!a.src || seen.has(a.src) || out.length >= 160) return;
       if (a.src.startsWith("data:") && a.src.length > 300_000) return;
+      if (/\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(a.src)) return;
       seen.add(a.src);
       out.push(a);
     };
     const abs = (u) => {
+      if (!u || /^javascript:|^about:|^blob:/i.test(u.trim())) return null;
       try {
-        return new URL(u, location.href).href;
+        return new URL(u.trim(), location.href).href;
       } catch {
         return null;
       }
+    };
+    const bestSrcset = (srcset) => {
+      if (!srcset) return null;
+      return srcset
+        .split(",")
+        .map((c) => c.trim().split(/\s+/))
+        .map(([u, d]) => ({ u, n: parseFloat(d || "1") || 1 }))
+        .sort((a, b) => b.n - a.n)[0]?.u || null;
     };
     const isLogo = (el) => /logo|brand/i.test(`${el.className?.baseVal ?? el.className ?? ""} ${el.id} ${el.getAttribute?.("alt") ?? ""} ${el.getAttribute?.("aria-label") ?? ""}`) || !!el.closest?.("header a[href='/'], nav a[href='/'], a[class*=logo]");
 
     for (const img of document.images) {
       const r = img.getBoundingClientRect();
-      if (!img.complete || img.naturalWidth < 8 || (!r.width && !r.height)) continue;
-      const src = abs(img.currentSrc || img.src);
-      if (!src) continue;
+      // Skip tracking pixels once decoded; keep lazy-loaded <img> that haven't fetched yet if they occupy space or have a real URL.
+      if (img.complete && img.naturalWidth > 0 && img.naturalWidth < 8 && img.naturalHeight < 8) continue;
+      if (!img.complete && r.width < 8 && r.height < 8 && !img.getAttribute("src") && !img.getAttribute("data-src")) continue;
+      const rawSrc =
+        img.currentSrc ||
+        img.getAttribute("src") ||
+        img.getAttribute("data-src") ||
+        img.getAttribute("data-lazy-src") ||
+        bestSrcset(img.getAttribute("srcset")) ||
+        bestSrcset(img.getAttribute("data-srcset"));
+      const src = abs(rawSrc);
+      if (!src || src.startsWith("data:image/gif;base64,R0lGOD")) continue;
+      const w = img.naturalWidth || Math.round(r.width) || 0;
+      const h = img.naturalHeight || Math.round(r.height) || 0;
       const svg = /\.svg(\?|#|$)/i.test(src) || src.startsWith("data:image/svg");
-      add({ src, type: isLogo(img) ? "logo" : svg ? "svg" : "image", w: img.naturalWidth, h: img.naturalHeight, name: nameOf(src, img.alt || "image") });
+      add({ src, type: isLogo(img) ? "logo" : svg ? "svg" : "image", w, h, name: nameOf(src, img.alt || "image") });
     }
+    for (const source of document.querySelectorAll("picture source[srcset]")) {
+      const src = abs(bestSrcset(source.getAttribute("srcset")));
+      if (src) add({ src, type: "image", w: 0, h: 0, name: nameOf(src, "image") });
+    }
+    for (const el of document.body.getElementsByTagName("*")) {
+      const r = el.getBoundingClientRect();
+      for (const pseudo of [null, "::before", "::after"]) {
+        const bg = getComputedStyle(el, pseudo).backgroundImage;
+        if (!bg || bg === "none" || !bg.includes("url(")) continue;
+        for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+          const src = abs(m[1]);
+          if (src) add({ src, type: "image", w: Math.round(r.width), h: Math.round(r.height), name: nameOf(src, "background") });
+        }
+      }
+    }
+    for (const video of document.querySelectorAll("video[poster]")) {
+      const src = abs(video.getAttribute("poster"));
+      if (src) add({ src, type: "image", w: Math.round(video.getBoundingClientRect().width), h: Math.round(video.getBoundingClientRect().height), name: nameOf(src, "poster") });
+    }
+    for (const link of document.querySelectorAll("link[rel~='icon'], link[rel='apple-touch-icon']")) {
+      const src = abs(link.href);
+      if (src) add({ src, type: "icon", w: 0, h: 0, name: nameOf(src, "favicon") });
+    }
+    const og = document.querySelector("meta[property='og:image'], meta[name='twitter:image']")?.content;
+    if (og && abs(og)) add({ src: abs(og), type: "image", w: 0, h: 0, name: nameOf(abs(og), "share-image") });
     let n = 0;
     for (const svg of document.querySelectorAll("svg")) {
+      if (out.length >= 160) break;
       if (svg.parentElement?.closest("svg")) continue;
       const r = svg.getBoundingClientRect();
       if (r.width < 12 || r.height < 12) continue;
@@ -378,22 +428,7 @@
       n++;
       add({ src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text), type: isLogo(svg) ? "logo" : "svg", w: Math.round(r.width), h: Math.round(r.height), name: `${isLogo(svg) ? "logo" : "icon"}-${n}.svg` });
     }
-    for (const el of document.body.getElementsByTagName("*")) {
-      const bg = getComputedStyle(el).backgroundImage;
-      if (!bg || bg === "none" || !bg.includes("url(")) continue;
-      const r = el.getBoundingClientRect();
-      for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
-        const src = abs(m[1]);
-        if (src) add({ src, type: "image", w: Math.round(r.width), h: Math.round(r.height), name: nameOf(src, "background") });
-      }
-    }
-    for (const link of document.querySelectorAll("link[rel~='icon'], link[rel='apple-touch-icon']")) {
-      const src = abs(link.href);
-      if (src) add({ src, type: "icon", w: 0, h: 0, name: nameOf(src, "favicon") });
-    }
-    const og = document.querySelector("meta[property='og:image'], meta[name='twitter:image']")?.content;
-    if (og && abs(og)) add({ src: abs(og), type: "image", w: 0, h: 0, name: nameOf(abs(og), "share-image") });
-    const order = { logo: 0, icon: 1, svg: 2, image: 3 };
+    const order = { logo: 0, icon: 1, image: 2, svg: 3 };
     return out.sort((x, y) => order[x.type] - order[y.type]);
   }
   const hex = (rgb) => rgbHex(...rgb.map((v) => Math.round(v)));
@@ -568,9 +603,17 @@
     done = total;
     progress();
     scanning = false;
+    // Re-collect assets after scrolling so newly loaded lazy images and their dimensions are included.
+    const latestAssets = collectAssets();
+    const mergedAssets = [...data.assets];
+    for (const a of latestAssets) {
+      const idx = mergedAssets.findIndex((x) => x.src === a.src);
+      if (idx < 0) mergedAssets.push(a);
+      else if (a.w > 0 && mergedAssets[idx].w === 0) mergedAssets[idx] = { ...mergedAssets[idx], w: a.w, h: a.h };
+    }
     scrollTo({ top: startY, behavior: calm ? "instant" : "smooth" });
-    const { layers, ...found } = data;
-    const res = await chrome.runtime.sendMessage({ type: "save-result", result: { kind: "site", ...found, site, url: location.href, thumb: null } });
+    const { layers, assets: _initialAssets, ...found } = data;
+    const res = await chrome.runtime.sendMessage({ type: "save-result", result: { kind: "site", ...found, assets: mergedAssets, site, url: location.href, thumb: null } });
     await sleep(350);
     swarm.style.display = "none";
     if (!res || res.error) return say(res?.error || "Couldn't save the scan.");
