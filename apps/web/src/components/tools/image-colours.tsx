@@ -9,7 +9,7 @@ import { HeroBackdrop, useTheme } from "@/components/fx/hero-backdrop";
 import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
 import { accentFor, findSpots, paletteStore, type Spot as PaletteSpot } from "@/lib/accent";
-import { photoUrl, usePhoto } from "@/lib/photos";
+import { markBroken, photoUrl, usePhoto } from "@/lib/photos";
 import { PhotoSuggestions } from "./photo-suggestions";
 
 const MAX_SIDE = 1600;
@@ -433,6 +433,7 @@ function PreviewCard() {
               src={photoUrl(id, 1200)}
               alt=""
               crossOrigin="anonymous"
+              onError={() => id && markBroken(id)}
               onLoad={(e) => setSpots(findSpots(e.currentTarget, 6))}
               className={`size-full object-cover transition-opacity duration-700 ${spots.length ? "opacity-100" : "opacity-0"}`}
             />

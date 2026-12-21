@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { extractPalette, paletteStore, publishAccent } from "@/lib/accent";
-import { photoSrcSet, photoUrl, usePhoto } from "@/lib/photos";
+import { markBroken, photoSrcSet, photoUrl, usePhoto } from "@/lib/photos";
 
 /** Follows <html data-theme>, which the theme toggle flips. */
 export function useTheme() {
@@ -39,6 +39,7 @@ export function HeroBackdrop({ className = "", slot = 0 }: { className?: string;
         alt=""
         fetchPriority={slot === 0 ? "high" : "auto"}
         crossOrigin="anonymous"
+        onError={() => id && markBroken(id)}
         onLoad={(e) => {
           setLoaded(id);
           if (slot === 0) {

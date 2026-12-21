@@ -219,6 +219,33 @@
   --color-neutral-950: #f4f4f4;
   color-scheme: light;
 }
+/*
+  Dark theme. The white sections (everything outside .surface-dark: the statement, the tools band,
+  the scrolled nav, tool pages) swap their tokens too, so the whole page is dark, not only the heroes.
+  .surface-dark areas are already dark and keep the original black and white.
+*/
+:root:not([data-theme="light"]) {
+  --color-black: #fff;
+  --color-white: #000;
+  --color-ink: #fff;
+  --color-booth: #0b0b0b;
+  --color-sheet: #141414;
+  --color-graphite: #b0b0b0;
+  --color-ash: #7d7d7d;
+  --color-rule: #333333;
+  --color-well: #222222;
+  color-scheme: dark;
+}
+:root:not([data-theme="light"]) .surface-dark {
+  --color-black: #000;
+  --color-white: #fff;
+}
+/* A card that is black on a white section in light mode; in dark mode it is raised in dark grey instead of turning white. */
+:root:not([data-theme="light"]) .surface-raised {
+  --color-black: #161616;
+  --color-white: #fff;
+}
+
 /* The light rays are white beams on black; inverted they read as soft grey beams on white. */
 [data-theme="light"] .surface-dark canvas[data-rays] {
   filter: invert(1);

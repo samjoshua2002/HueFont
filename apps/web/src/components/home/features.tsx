@@ -96,7 +96,7 @@ export function Features() {
           </article>
 
           {/* Colour */}
-          <article className="feature flex min-h-[15rem] min-w-0 flex-col justify-between gap-6 rounded-3xl border border-black bg-black p-6 text-white sm:min-h-[17rem] sm:p-7 md:col-span-3">
+          <article className="feature surface-raised flex min-h-[15rem] min-w-0 flex-col justify-between gap-6 rounded-3xl border border-black bg-black p-6 text-white sm:min-h-[17rem] sm:p-7 md:col-span-3">
             <div>
               <h3 className="text-xl font-semibold">Colour</h3>
               <p className="mt-2 max-w-[40ch] text-white/60">

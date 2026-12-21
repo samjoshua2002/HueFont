@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTheme } from "@/components/fx/hero-backdrop";
-import { type Pool, photoSrcSet, photoUrl, usePhoto } from "@/lib/photos";
+import { type Pool, markBroken, photoSrcSet, photoUrl, usePhoto } from "@/lib/photos";
 
 /** A decorative photo from a pool slot (the current theme's, by default) that fades in once loaded. Fills its parent. */
 export function StockPhoto({ pool, slot, sizes = "50vw", className = "" }: { pool?: Pool; slot: number; sizes?: string; className?: string }) {
@@ -21,6 +21,7 @@ export function StockPhoto({ pool, slot, sizes = "50vw", className = "" }: { poo
           alt=""
           loading="lazy"
           onLoad={() => setLoaded(id)}
+          onError={() => markBroken(id)}
           className={`size-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${loaded === id ? "opacity-100" : "opacity-0"}`}
         />
       )}

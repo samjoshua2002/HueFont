@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { extractPalette, paletteStore, type Swatch } from "@/lib/accent";
 import { useTheme } from "@/components/fx/hero-backdrop";
-import { photoUrl, usePhoto } from "@/lib/photos";
+import { markBroken, photoUrl, usePhoto } from "@/lib/photos";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 
 export function AboutTools() {
@@ -162,6 +162,7 @@ function PhotoSample() {
             alt=""
             crossOrigin="anonymous"
             loading="lazy"
+            onError={() => id && markBroken(id)}
             onLoad={(e) => setSwatches(extractPalette(e.currentTarget, 6))}
             className={`size-full object-cover transition-opacity duration-700 ${swatches.length ? "opacity-100" : "opacity-0"}`}
           />
