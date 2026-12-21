@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HueFont</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { width: 400px; }
+  .wrap { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .card { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: #161616; border: 1px solid #2a2a2a; }
+  .thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .thumbs button { height: 50px; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: #262626; color: #cfcfcf; font-weight: 600; font-size: 13px; transition: transform .2s; }
+  .thumbs button:hover { transform: translateY(-2px); }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .primary { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); text-align: left; }
+  .primary:hover { filter: brightness(1.08); }
+  .primary span { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  .primary b { font-size: 15.5px; }
+  .primary small { font-size: 12.5px; opacity: .8; }
+  .drop { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 18px 16px; border: 1.5px dashed rgba(255,255,255,.28); border-radius: 16px; background: rgba(255,255,255,.03); text-align: center; cursor: pointer; transition: border-color .2s, background-color .2s; }
+  .drop.over { border-color: #fff; background: rgba(255,255,255,.08); }
+  .drop .up { width: 42px; height: 42px; border-radius: 12px; background: #fff; color: #0b0b0b; display: flex; align-items: center; justify-content: center; }
+  .drop b { font-size: 16px; }
+  .drop u { color: #fff; font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 13px 14px; border: 1px solid #242424; border-radius: 14px; background: #141414; text-align: left; transition: border-color .2s; }
+  .tile:hover { border-color: #444; }
+  .tile b { font-size: 14.5px; }
+  .tile small { font-size: 12.5px; color: var(--soft); }
+  .recent { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .recent button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px; border: 0; border-radius: 12px; background: #141414; text-align: left; }
+  .recent button:hover { background: #1b1b1b; }
+  .recent .pic { width: 40px; height: 40px; border-radius: 9px; flex: none; background-size: cover; background-position: center; }
+  .recent .strip { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 6px; }
+  .recent .strip i { flex: 1; }
+  .note { padding: 12px 14px; border-radius: 12px; background: #141414; color: var(--soft); font-size: 13px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-top: 1px solid #1f1f1f; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="logo" href="https://www.huefont.in" target="_blank" rel="noopener">
+      <span class="mark" aria-hidden="true"><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i></span>
+      <span>Hue<b>Font</b></span>
+    </a>
+    <span class="muted small" id="host"></span>
+  </div>
+
+  <div class="wrap">
+    <section class="card" id="page-card">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+        <span style="font-size:13px;font-weight:600" id="count">Looking for images…</span>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <button class="primary" id="pick" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-5-5L5 21"></path></svg>
+        <span><b>Pick an image on this page</b><small>Or tap a thumbnail above</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+      </button>
+    </section>
+    <p class="note" id="blocked" hidden>Browsers don't let extensions read this page. Open a website, or drop an image below.</p>
+
+    <label class="drop" id="drop">
+      <span class="up" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M6 10l6-6 6 6M5 20h14"></path></svg></span>
+      <b>Drag and drop an image here</b>
+      <span class="small muted">or <u>choose a file</u>, or paste with Ctrl + V</span>
+      <input id="file" type="file" accept="image/*" hidden>
+    </label>
+
+    <div class="tiles" id="tiles">
+      <button class="tile" id="colour" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4d4d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"></path><path d="M3 21v-3l9-9"></path><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path></svg>
+        <span><b>Pick one colour</b><br><small>Eyedropper</small></span>
+      </button>
+      <button class="tile" id="scan" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4d4d4" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"></path><path d="M8 15V9l4 6V9M15 9h2"></path></svg>
+        <span><b>Scan this site</b><br><small>Fonts and colours</small></span>
+      </button>
+    </div>
+
+    <section id="recent-box" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between">
+        <h2 class="muted" style="font-weight:600">Recent picks</h2>
+        <button type="button" id="clear" class="small muted" style="background:none;border:0;padding:0">Clear</button>
+      </div>
+      <ul class="recent" id="recent"></ul>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span class="small muted">Images stay in your browser.</span>
+    <a class="small" style="font-weight:600" href="https://www.huefont.in/tools/image-colours" target="_blank" rel="noopener">Open HueFont</a>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="palette.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

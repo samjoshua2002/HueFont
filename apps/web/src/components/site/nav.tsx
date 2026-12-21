@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Puzzle, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -109,6 +109,16 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
             })}
           </nav>
 
+          <Link
+            href="/extension"
+            aria-current={pathname === "/extension" ? "page" : undefined}
+            title="Pick colours from images on any website"
+            className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-current/25 px-4 py-2 text-sm font-semibold transition-colors hover:border-current/60 lg:inline-flex"
+          >
+            <Puzzle size={15} aria-hidden />
+            Add to browser
+          </Link>
+
           {children}
 
           <ThemeToggle />
@@ -165,6 +175,14 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
           </nav>
 
           <div className="mt-auto flex flex-col gap-3">
+            <Link
+              href="/extension"
+              onClick={() => setOpen(false)}
+              className="sheet-in flex h-14 items-center justify-between rounded-2xl border border-white/20 px-5 text-lg font-semibold"
+            >
+              Add to browser
+              <Puzzle size={20} aria-hidden />
+            </Link>
             <Link
               href="/contact"
               onClick={() => setOpen(false)}

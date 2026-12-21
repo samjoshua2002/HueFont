@@ -1,0 +1,47 @@
+/* Shared by the popup and the results panel: HueFont's dark look, with the picked image's colour as the accent. */
+:root {
+  --bg: #0b0b0b;
+  --raised: #141414;
+  --line: #262626;
+  --soft: #a3a3a3;
+  --accent: #ffffff;
+  --accent-ink: #000000;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { overflow-x: hidden; margin: 0; background: var(--bg); color: #fff; font: 14px/1.45 "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: #fff; }
+button:focus-visible, a:focus-visible, label:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.muted { color: var(--soft); }
+.small { font-size: 12px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; }
+.logo b { font-weight: 500; }
+.mark { width: 26px; height: 26px; border-radius: 7px; background: #fff; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding-bottom: 5px; flex: none; }
+.mark i { width: 3px; border-radius: 2px; background: #0b0b0b; display: block; }
+.round { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #2a2a2a; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: #cfcfcf; }
+.round:hover { border-color: #555; color: #fff; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border-radius: 999px; border: 0; font-weight: 700; text-decoration: none; transition: background-color .25s, color .25s, border-color .25s; }
+.btn-accent { background: var(--accent); color: var(--accent-ink); }
+.btn-accent:hover { filter: brightness(1.08); }
+.btn-line { background: transparent; border: 1px solid var(--accent); color: #fff; }
+.btn-line:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+.swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.swatch { height: 42px; border-radius: 10px; border: 0; padding: 0; position: relative; }
+.swatch[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 2px; }
+.codes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.code { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--raised); text-align: left; min-width: 0; }
+.code:hover { border-color: #444; }
+.code span:first-child { font-size: 11px; color: #9a9a9a; }
+.code span:last-child { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px); opacity: 0; padding: 8px 14px; border-radius: 999px; background: #fff; color: #000; font-weight: 600; font-size: 13px; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 5; }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

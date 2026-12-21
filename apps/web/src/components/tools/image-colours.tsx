@@ -132,6 +132,25 @@ export function ImageColours() {
     return () => window.removeEventListener("paste", onPaste);
   }, [load]);
 
+  // "More in HueFont" in the browser extension opens this page and hands over the image it picked, so you carry
+  // on where you left off. The extension waits for "ready" before posting, and only image data URLs are accepted.
+  useEffect(() => {
+    const root = document.documentElement;
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { source?: string; image?: unknown; name?: unknown } | null;
+      if (e.source !== window || e.origin !== location.origin || d?.source !== "huefont-extension") return;
+      if (typeof d.image !== "string" || !/^data:image\/(png|jpe?g|webp);base64,/.test(d.image)) return;
+      root.dataset.huefontImport = "done";
+      load(d.image, typeof d.name === "string" ? d.name.slice(0, 80) : "Picked image");
+    };
+    window.addEventListener("message", onMessage);
+    root.dataset.huefontImport = "ready";
+    return () => {
+      window.removeEventListener("message", onMessage);
+      delete root.dataset.huefontImport;
+    };
+  }, [load]);
+
   // Draw the working canvas into the visible one whenever a new image loads.
   useEffect(() => {
     const src = work.current;
