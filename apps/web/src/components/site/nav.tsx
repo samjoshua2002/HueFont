@@ -123,13 +123,12 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
 
           <ThemeToggle />
 
-          <Link
-            href="/contact"
-            aria-current={pathname === "/contact" ? "page" : undefined}
-            className={`hidden shrink-0 whitespace-nowrap btn-accent rounded-full px-4.5 py-2 text-sm font-semibold sm:inline-flex`}
+          <a
+            href="mailto:info@huefont.in"
+            className="hidden shrink-0 whitespace-nowrap btn-accent rounded-full px-4.5 py-2 text-sm font-semibold sm:inline-flex"
           >
             Contact us
-          </Link>
+          </a>
 
           <button
             type="button"
@@ -183,14 +182,14 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
               Add to browser
               <Puzzle size={20} aria-hidden />
             </Link>
-            <Link
-              href="/contact"
+            <a
+              href="mailto:info@huefont.in"
               onClick={() => setOpen(false)}
               className="sheet-in flex h-14 items-center justify-between btn-accent rounded-2xl px-5 text-lg font-semibold"
             >
               Contact us
               <ArrowUpRight size={20} aria-hidden />
-            </Link>
+            </a>
             <p className="sheet-in pt-3 text-sm text-white/40">Free, no sign-up, works in your browser.</p>
           </div>
         </div>

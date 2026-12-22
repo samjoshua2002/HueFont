@@ -30,6 +30,9 @@ export function ContactForm() {
       return;
     }
     setError(null);
+    const subject = encodeURIComponent(`[HueFont] ${topic} — ${name.trim()}`);
+    const body = encodeURIComponent(`Name: ${name.trim()}\nEmail: ${email.trim()}\nTopic: ${topic}\n\n${message.trim()}`);
+    window.location.href = `mailto:info@huefont.in?subject=${subject}&body=${body}`;
     setSubmitted(true);
   };
 

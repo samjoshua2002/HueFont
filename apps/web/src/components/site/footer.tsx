@@ -23,7 +23,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "HueFont",
     links: [
       { label: "FAQ", href: "/#faq" },
-      { label: "Contact us", href: "/contact" },
+      { label: "Contact us", href: "mailto:info@huefont.in" },
     ],
   },
 ];
@@ -54,13 +54,13 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
             <p className="mt-5 max-w-[36ch] leading-relaxed text-white/60">
               Free tools to see the fonts and colours behind any website or image. No sign-up, nothing to install.
             </p>
-            <Link
-              href="/contact"
+            <a
+              href="mailto:info@huefont.in"
               className="mt-7 inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold transition-colors hover:border-white hover:bg-white hover:text-black"
             >
               Get in touch
               <ArrowUpRight size={15} aria-hidden />
-            </Link>
+            </a>
           </div>
 
           {COLUMNS.map((col) => (
@@ -70,9 +70,15 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.href ? (
-                      <Link href={l.href} className="text-white/60 transition-colors hover:text-white">
-                        {l.label}
-                      </Link>
+                      l.href.startsWith("mailto:") ? (
+                        <a href={l.href} className="text-white/60 transition-colors hover:text-white">
+                          {l.label}
+                        </a>
+                      ) : (
+                        <Link href={l.href} className="text-white/60 transition-colors hover:text-white">
+                          {l.label}
+                        </Link>
+                      )
                     ) : (
                       <span className="text-white/35">{l.label}</span>
                     )}
