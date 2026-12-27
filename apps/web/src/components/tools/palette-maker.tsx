@@ -7,7 +7,7 @@ import { CopyButton } from "@/components/copy-button";
 import { ExportPanel } from "@/components/export-panel";
 import { Nav } from "@/components/site/nav";
 import { SiteFooter } from "@/components/site/site-footer";
-import { paletteCss, paletteTailwind, shadeColors, shadesJson } from "@/lib/exports";
+import { paletteCss, paletteTailwind, shadeColors, shadesJson, shadesSvg } from "@/lib/exports";
 import { DEFAULT_HEX, paletteMakerPath, readHexSegment } from "@/lib/palette-url";
 import { PalettePreview } from "./palette-preview";
 
@@ -173,16 +173,27 @@ function Shades({ shades }: { shades: Shade[] }) {
             {input.name}
             <span className="sr-only"> shades</span>
           </h2>
-          <p className="mt-2 text-graphite">Your colour is {input.step}. Click any shade to copy its code.</p>
+          <p className="mt-2 text-graphite">
+            Your colour is {input.step}. Click any shade to copy its code, or copy all {shades.length} and paste them into Figma.
+          </p>
         </div>
-        <button
-          type="button"
-          aria-expanded={contrast}
-          onClick={() => setContrast((c) => !c)}
-          className="h-11 rounded-full border border-rule px-5 font-semibold hover:border-black"
-        >
-          {contrast ? "Hide contrast" : "Show contrast"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <CopyButton
+            value={shadesSvg(shades)}
+            label={`Copy all for Figma, ${shades.length} shades`}
+            className="h-11 rounded-full bg-black px-5 font-semibold text-white hover:bg-neutral-800"
+          >
+            Copy all for Figma
+          </CopyButton>
+          <button
+            type="button"
+            aria-expanded={contrast}
+            onClick={() => setContrast((c) => !c)}
+            className="h-11 rounded-full border border-rule px-5 font-semibold hover:border-black"
+          >
+            {contrast ? "Hide contrast" : "Show contrast"}
+          </button>
+        </div>
       </div>
 
       <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-9">
