@@ -7,3 +7,4 @@ export * from "./report";
 export { collectPageData } from "./inpage";
 export * from "./match";
 export * from "./shades";
+export * from "./color-code";

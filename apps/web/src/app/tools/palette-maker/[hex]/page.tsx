@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hex) return { title: "Palette maker", robots: { index: false } };
   return {
     title: `Palette maker: shades of ${hex}`,
-    description: `A 100 to 900 shade scale built from ${hex}, with WCAG contrast, live design previews, and CSS, Tailwind and JSON exports.`,
+    description: `A 100 to 900 shade scale built from ${hex}, with WCAG contrast, live design previews, and exports for Tailwind, CSS, SCSS and Figma.`,
     alternates: { canonical: paletteMakerPath(hex) },
   };
 }

@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AA_CONTRAST, hexContrast, normalizeHex, shadeScale, textOn, type Shade } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
-import { ExportPanel } from "@/components/export-panel";
 import { Nav } from "@/components/site/nav";
 import { SiteFooter } from "@/components/site/site-footer";
-import { paletteCss, paletteTailwind, shadeColors, shadesJson, shadesSvg } from "@/lib/exports";
 import { DEFAULT_HEX, paletteMakerPath, readHexSegment } from "@/lib/palette-url";
+import { shadesSvg } from "@/lib/shade-exports";
+import { ExportDialog } from "./export-dialog";
 import { PalettePreview } from "./palette-preview";
 
 /** Dragging in the colour picker fires constantly, and browsers limit how often the address may change. */
@@ -68,14 +68,6 @@ export function PaletteMaker() {
   };
 
   const shades = useMemo(() => shadeScale(hex), [hex]);
-  const exports = useMemo(() => {
-    const colors = shadeColors(shades);
-    return [
-      { key: "css", label: "CSS variables", code: paletteCss(colors) },
-      { key: "tailwind", label: "Tailwind v4 theme", code: paletteTailwind(colors) },
-      { key: "json", label: "JSON", code: shadesJson(shades) },
-    ];
-  }, [shades]);
 
   return (
     <>
@@ -147,13 +139,6 @@ export function PaletteMaker() {
           <p className="mb-3 mt-2 text-graphite">Point at or tap any colour to see its name, token and code.</p>
           <PalettePreview shades={shades} />
         </section>
-
-        <section aria-labelledby="export-heading">
-          <h2 id="export-heading" className="display mb-5 text-[1.9rem]">
-            Export
-          </h2>
-          <ExportPanel options={exports} />
-        </section>
       </main>
       <SiteFooter />
     </>
@@ -174,14 +159,15 @@ function Shades({ shades }: { shades: Shade[] }) {
             <span className="sr-only"> shades</span>
           </h2>
           <p className="mt-2 text-graphite">
-            Your colour is {input.step}. Click any shade to copy its code, or copy all {shades.length} and paste them into Figma.
+            Your colour is {input.step}. Click a shade to copy its code, or copy all {shades.length} for Figma.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ExportDialog shades={shades} name={input.name} />
           <CopyButton
             value={shadesSvg(shades)}
             label={`Copy all for Figma, ${shades.length} shades`}
-            className="h-11 rounded-full bg-black px-5 font-semibold text-white hover:bg-neutral-800"
+            className="h-11 rounded-full border border-rule px-5 font-semibold hover:border-black"
           >
             Copy all for Figma
           </CopyButton>

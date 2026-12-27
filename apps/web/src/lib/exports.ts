@@ -1,4 +1,4 @@
-import { hexToRgb, toCmyk, toHsb, type ColorReport, type ScanReport, type Shade, type TypeStyle } from "@huefont/core";
+import { toCmyk, toHsb, type ColorReport, type ScanReport, type TypeStyle } from "@huefont/core";
 
 const slug = (s: string) =>
   s
@@ -46,44 +46,6 @@ export function paletteJson(colors: ColorReport[]): string {
     null,
     2,
   );
-}
-
-/** Every shade as a palette colour named "brand-500", for paletteCss and paletteTailwind. */
-export function shadeColors(shades: Shade[]): ColorReport[] {
-  return shades.map(({ step, hex }) => ({ hex, rgb: hexToRgb(hex), alpha: 1, share: 0, roles: [], variables: [`--brand-${step}`] }));
-}
-
-/** Shades by step: { brand: { 50: { hex, rgb, … } } }. */
-export function shadesJson(shades: Shade[]): string {
-  return JSON.stringify(
-    { brand: Object.fromEntries(shades.map(({ step, hex }) => [step, colorCodes({ hex, rgb: hexToRgb(hex) })])) },
-    null,
-    2,
-  );
-}
-
-/**
- * Every shade as a labelled swatch. Figma turns pasted SVG code into editable layers, named after
- * the ids. The white card keeps the labels readable on a dark canvas.
- */
-export function shadesSvg(shades: Shade[]): string {
-  const [size, gap, pad] = [176, 16, 32];
-  const width = pad * 2 + shades.length * size + (shades.length - 1) * gap;
-  const height = pad * 2 + size + 84;
-  const swatches = shades.map(({ step, hex, name }, i) => {
-    const x = pad + i * (size + gap);
-    const y = pad + size;
-    return `  <g id="brand-${step}">
-    <rect x="${x}" y="${pad}" width="${size}" height="${size}" rx="20" fill="${hex}"/>
-    <text x="${x}" y="${y + 30}" font-weight="600" fill="#111111">${name}</text>
-    <text x="${x}" y="${y + 54}" fill="#4A4A4A">brand-${step}</text>
-    <text x="${x}" y="${y + 78}" fill="#4A4A4A">${hex}</text>
-  </g>`;
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" font-family="Plus Jakarta Sans" font-size="16">
-  <rect id="Background" width="${width}" height="${height}" rx="32" fill="#FFFFFF"/>
-${swatches.join("\n")}
-</svg>`;
 }
 
 export function typeCss(t: TypeStyle): string {
