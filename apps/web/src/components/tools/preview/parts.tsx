@@ -44,7 +44,7 @@ const TINTS = {
 /** A photo and a large line of text on a tinted card with rings behind them. */
 export function TintedCard({ tint, photo, children }: { tint: keyof typeof TINTS; photo: keyof typeof PHOTOS; children: React.ReactNode }) {
   return (
-    <div className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 text-(--brand-950) shadow-sm ${TINTS[tint]}`}>
+    <div className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 text-(--brand-900) shadow-sm ${TINTS[tint]}`}>
       <svg aria-hidden viewBox="0 0 380 480" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 -z-10 size-full fill-none stroke-(--ring)">
         {[60, 140, 220, 300, 380].map((r) => (
           <circle key={r} cx="260" cy="480" r={r} />

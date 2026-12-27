@@ -85,7 +85,7 @@ export function PaletteMaker() {
           <div>
             <h1 className="display text-[clamp(2.35rem,5.4vw,72px)]">Palette maker</h1>
             <p className="mt-5 max-w-[52ch] text-base text-graphite sm:text-lg">
-              Start from one colour and get a full set of shades from 50 to 950, with contrast checked and code ready to paste.
+              Start from one colour and get a full set of shades from 100 to 900, with contrast checked and code ready to paste.
             </p>
           </div>
 
@@ -109,7 +109,10 @@ export function PaletteMaker() {
                   setText(next);
                   apply(next);
                 }}
-                className="size-14 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-xl border border-black bg-transparent p-0 [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0"
+                className={`size-14 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-xl bg-transparent p-0 [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0 ${
+                  // A near-white colour would vanish into the page without an edge.
+                  hexContrast(hex, "#FFFFFF") < 1.1 ? "border border-rule" : "border-0"
+                }`}
               />
               <input
                 id="palette-hex"
@@ -166,7 +169,8 @@ function Shades({ shades }: { shades: Shade[] }) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h2 id="shades-heading" className="display text-[1.9rem]">
-            Shades
+            {input.name}
+            <span className="sr-only"> shades</span>
           </h2>
           <p className="mt-2 text-graphite">Your colour is {input.step}. Click any shade to copy its code.</p>
         </div>
@@ -180,13 +184,13 @@ function Shades({ shades }: { shades: Shade[] }) {
         </button>
       </div>
 
-      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-4 sm:gap-2 md:grid-cols-6 xl:grid-cols-11">
+      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-9">
         {shades.map(({ step, hex, name, isInput }) => (
           <li key={step} className="min-w-0 max-sm:flex max-sm:items-center max-sm:gap-2.5">
             <CopyButton
               value={hex}
               label={`Copy ${name}, brand ${step}, ${hex}${isInput ? ", your colour" : ""}`}
-              className="relative h-12 w-full min-w-0 rounded-xl px-3 text-left ring-1 ring-inset ring-black/5 sm:h-32 sm:rounded-2xl sm:px-2.5 sm:py-3 [&>svg]:absolute [&>svg]:right-2.5 [&>svg]:top-[17px] [&>svg]:opacity-0 max-sm:[&>svg]:right-[5.6rem] hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-[label=Copied]:[&>svg]:opacity-100"
+              className="relative h-12 w-full min-w-0 rounded-xl px-3 text-left ring-1 ring-inset ring-black/5 sm:h-24 lg:h-32 sm:rounded-2xl sm:px-2.5 sm:py-3 lg:max-xl:px-2 [&>svg]:absolute [&>svg]:right-2.5 [&>svg]:top-[17px] [&>svg]:opacity-0 max-sm:[&>svg]:right-[5.6rem] hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-[label=Copied]:[&>svg]:opacity-100"
               style={{ background: hex, color: textOn(hex) }}
             >
               <span className="flex h-full w-full items-center justify-between sm:flex-col sm:items-start">

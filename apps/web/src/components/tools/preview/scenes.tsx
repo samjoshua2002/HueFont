@@ -63,10 +63,10 @@ export function Website() {
         <span className="max-md:hidden">Journal</span>
         <FakeButton className="bg-(--brand-600) text-(--on-brand-600) max-md:ml-auto">Start free</FakeButton>
       </div>
-      <div className="grid items-center gap-8 bg-(--brand-50) px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-2">
+      <div className="grid items-center gap-8 bg-(--brand-100) px-5 py-10 sm:px-10 sm:py-14 lg:grid-cols-2">
         <div>
-          <span className="rounded-full bg-(--brand-200) px-3 py-1 text-sm font-medium text-(--brand-950)">New: shared notebooks</span>
-          <p className="mt-5 text-[clamp(2.2rem,5vw,4rem)] text-balance font-semibold leading-[1.02] tracking-tight text-(--brand-950)">Research your whole team can use</p>
+          <span className="rounded-full bg-(--brand-200) px-3 py-1 text-sm font-medium text-(--brand-900)">New: shared notebooks</span>
+          <p className="mt-5 text-[clamp(2.2rem,5vw,4rem)] text-balance font-semibold leading-[1.02] tracking-tight text-(--brand-900)">Research your whole team can use</p>
           <p className="mt-4 max-w-[44ch] text-lg text-neutral-700">Collect interviews, tag what matters and share the answer in minutes.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <FakeButton className="bg-(--brand-600) text-(--on-brand-600)">Start free</FakeButton>
@@ -83,14 +83,14 @@ export function Website() {
             [ChartPie, "See patterns", "Tags become charts without a spreadsheet."],
           ] as const
         ).map(([Icon, title, text]) => (
-          <div key={title} className="rounded-2xl bg-(--brand-100) p-5 text-(--brand-950)">
+          <div key={title} className="rounded-2xl bg-(--brand-100) p-5 text-(--brand-900)">
             <Icon size={24} aria-hidden />
             <p className="mt-8 text-lg font-semibold">{title}</p>
             <p className="mt-1 text-sm">{text}</p>
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-5 bg-(--brand-950) px-5 py-9 text-(--brand-50) sm:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-5 bg-(--brand-900) px-5 py-9 text-(--brand-100) sm:px-10">
         <p className="text-2xl font-semibold">Bring your first project in today</p>
         <FakeButton className="bg-(--brand-300) text-(--on-brand-300)">Create a workspace</FakeButton>
       </div>
@@ -107,7 +107,7 @@ export function Branding({ shades }: { shades: Shade[] }) {
           <Mark className="size-[1em]" /> Fieldnote
         </span>
       </div>
-      <div className={`${tile} justify-between bg-(--brand-100) text-(--brand-950)`}>
+      <div className={`${tile} justify-between bg-(--brand-100) text-(--brand-900)`}>
         <span className="text-[7rem] font-semibold leading-none tracking-tight">Aa</span>
         <p className="text-sm">
           <b className="block text-lg">Plus Jakarta Sans</b>
@@ -115,23 +115,23 @@ export function Branding({ shades }: { shades: Shade[] }) {
         </p>
       </div>
       <div className={`${tile} items-center justify-center gap-4 bg-(--brand-200)`}>
-        <div className="grid aspect-[1.7] w-full max-w-64 place-items-center rounded-xl bg-(--brand-950) text-(--brand-200) shadow-lg">
+        <div className="grid aspect-[1.7] w-full max-w-64 place-items-center rounded-xl bg-(--brand-900) text-(--brand-200) shadow-lg">
           <Mark className="size-14" />
         </div>
         <div className="flex aspect-[1.7] w-full max-w-64 flex-col justify-between rounded-xl bg-white p-4 text-xs text-neutral-700 shadow-lg">
           <Mark className="size-6 text-(--brand-600)" />
           <p>
-            <b className="block text-sm text-(--brand-950)">Fieldnote studio</b>
+            <b className="block text-sm text-(--brand-900)">Fieldnote studio</b>
             hello@fieldnote.example
           </p>
         </div>
       </div>
       <div className="relative min-h-72 overflow-hidden rounded-3xl bg-(--brand-500)">
         <Photo name="office" className="absolute inset-0 bg-transparent mix-blend-luminosity" />
-        <div className="absolute inset-0 bg-gradient-to-t from-(--brand-950) to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-(--brand-900) to-transparent" />
         <p className="absolute inset-x-6 bottom-6 text-3xl font-semibold leading-tight text-white">Good questions, well kept.</p>
       </div>
-      <div aria-hidden className="grid min-h-72 grid-cols-4 overflow-hidden rounded-3xl bg-(--brand-950)">
+      <div aria-hidden className="grid min-h-72 grid-cols-4 overflow-hidden rounded-3xl bg-(--brand-900)">
         {[300, 500, 700, 200, 600, 200, 400, 800, 400, 700, 300, 500, 200, 500, 800, 300].map((step, i) => (
           <span key={i} className={["rounded-tl-full", "rounded-full", "rounded-br-full", "rounded-tr-full"][i % 4]} style={{ background: `var(--brand-${step})` }} />
         ))}
@@ -157,7 +157,7 @@ const PROJECTS = [
 export function Dashboard() {
   return (
     <div className="flex overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-50 shadow-sm">
-      <div className="flex w-52 shrink-0 flex-col gap-1 bg-(--brand-950) p-4 text-sm font-medium text-(--brand-100) max-lg:hidden">
+      <div className="flex w-52 shrink-0 flex-col gap-1 bg-(--brand-900) p-4 text-sm font-medium text-(--brand-100) max-lg:hidden">
         <span className="mb-6 flex items-center gap-2 px-2 pt-1 text-lg font-semibold text-white">
           <Mark /> Fieldnote
         </span>
@@ -170,7 +170,7 @@ export function Dashboard() {
             [Settings, "Settings"],
           ] as const
         ).map(([Icon, name], i) => (
-          <span key={name} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${i === 0 ? "bg-(--brand-200) text-(--brand-950)" : ""}`}>
+          <span key={name} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${i === 0 ? "bg-(--brand-200) text-(--brand-900)" : ""}`}>
             <Icon size={18} aria-hidden /> {name}
           </span>
         ))}
@@ -237,9 +237,9 @@ export function Components() {
         <div className="mt-4 flex flex-wrap gap-2.5">
           <button type="button" className={`${button} bg-(--brand-600) text-(--on-brand-600) hover:bg-(--brand-700) hover:text-(--on-brand-700)`}>Primary</button>
           <button type="button" className={`${button} bg-(--brand-100) text-(--brand-800) hover:bg-(--brand-200)`}>Secondary</button>
-          <button type="button" className={`${button} border border-(--brand-300) text-(--brand-800) hover:bg-(--brand-50)`}>Outline</button>
-          <button type="button" className={`${button} text-(--brand-700) underline underline-offset-4 hover:bg-(--brand-50)`}>Text</button>
-          <button type="button" aria-label="Add" className={`${button} grid w-11 place-items-center bg-(--brand-950) !px-0 text-(--brand-100) hover:bg-(--brand-800)`}>
+          <button type="button" className={`${button} border border-(--brand-300) text-(--brand-800) hover:bg-(--brand-100)`}>Outline</button>
+          <button type="button" className={`${button} text-(--brand-700) underline underline-offset-4 hover:bg-(--brand-100)`}>Text</button>
+          <button type="button" aria-label="Add" className={`${button} grid w-11 place-items-center bg-(--brand-900) !px-0 text-(--brand-100) hover:bg-(--brand-800)`}>
             <Plus size={18} aria-hidden />
           </button>
           <button type="button" disabled className={`${button} cursor-not-allowed bg-neutral-100 text-neutral-500`}>Disabled</button>
@@ -297,12 +297,12 @@ export function Components() {
           <li className="bg-(--brand-600) text-(--on-brand-600)">New</li>
           <li className="bg-(--brand-100) text-(--brand-800)">Beta</li>
           <li className="border border-(--brand-300) text-(--brand-800)">Draft</li>
-          <li className="bg-(--brand-950) text-(--brand-100)">Pro</li>
+          <li className="bg-(--brand-900) text-(--brand-100)">Pro</li>
           <li className="bg-(--brand-300) text-(--on-brand-300)">12</li>
         </ul>
       </Panel>
       <Panel title="Message">
-        <div className="mt-4 flex gap-3 rounded-xl border border-(--brand-200) bg-(--brand-50) p-4 text-sm text-(--brand-950)">
+        <div className="mt-4 flex gap-3 rounded-xl border border-(--brand-200) bg-(--brand-100) p-4 text-sm text-(--brand-900)">
           <Check size={18} className="mt-0.5 shrink-0" aria-hidden />
           <p>
             <b className="block">Changes saved</b>
@@ -350,12 +350,12 @@ export function Apps() {
           ))}
         </ul>
       </Phone>
-      <Phone className="bg-(--brand-950) text-(--brand-50)">
+      <Phone className="bg-(--brand-900) text-(--brand-100)">
         <p className="text-3xl font-semibold leading-tight">Evening run</p>
         <p className="text-sm text-(--brand-200)">Goal: 8 km</p>
         <div className="relative mx-auto my-auto w-56">
           <svg aria-hidden viewBox="0 0 120 120" className="w-full -rotate-90 fill-none" strokeWidth="11" strokeLinecap="round">
-            <circle cx="60" cy="60" r="52" className="stroke-(--brand-800)" />
+            <circle cx="60" cy="60" r="52" className="stroke-(--brand-700)" />
             <circle cx="60" cy="60" r="52" pathLength="100" strokeDasharray="70 100" className="stroke-(--brand-300)" />
           </svg>
           <p className="absolute inset-0 flex flex-col items-center justify-center">
@@ -364,16 +364,16 @@ export function Apps() {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <p className="rounded-2xl bg-(--brand-900) p-4 text-sm">
+          <p className="rounded-2xl bg-(--brand-800) p-4 text-sm">
             <b className="block text-xl">31:20</b>Time
           </p>
-          <p className="rounded-2xl bg-(--brand-900) p-4 text-sm">
+          <p className="rounded-2xl bg-(--brand-800) p-4 text-sm">
             <b className="block text-xl">5:36</b>Per km
           </p>
         </div>
         <FakeButton className="mt-3 bg-(--brand-300) text-(--on-brand-300)">Pause</FakeButton>
       </Phone>
-      <Phone className="bg-(--brand-50) text-(--brand-950)">
+      <Phone className="bg-(--brand-100) text-(--brand-900)">
         <p className="text-2xl font-semibold">Team chat</p>
         <Photo name="desk" className="mt-4 h-36 shrink-0 rounded-3xl" />
         <div className="mt-4 flex flex-1 flex-col gap-2.5 text-sm [&>p]:max-w-[82%] [&>p]:rounded-2xl [&>p]:px-4 [&>p]:py-2.5">
@@ -417,12 +417,12 @@ export function Charts() {
 export function Gradients({ shades }: { shades: Shade[] }) {
   const hex = (step: (typeof SHADE_STEPS)[number]) => shades.find((s) => s.step === step)!.hex;
   const gradients = [
-    ["Soft", `linear-gradient(135deg, ${hex(50)}, ${hex(300)})`],
+    ["Soft", `linear-gradient(135deg, ${hex(100)}, ${hex(300)})`],
     ["Bright", `linear-gradient(135deg, ${hex(300)}, ${hex(600)})`],
-    ["Deep", `linear-gradient(135deg, ${hex(600)}, ${hex(950)})`],
-    ["Glow", `radial-gradient(circle at 50% 110%, ${hex(300)}, ${hex(700)} 55%, ${hex(950)})`],
+    ["Deep", `linear-gradient(135deg, ${hex(600)}, ${hex(900)})`],
+    ["Glow", `radial-gradient(circle at 50% 110%, ${hex(300)}, ${hex(700)} 55%, ${hex(900)})`],
     ["Dawn", `linear-gradient(180deg, ${hex(900)}, ${hex(500)} 60%, ${hex(100)})`],
-    ["Mist", `radial-gradient(at 15% 15%, ${hex(300)}, transparent 55%), radial-gradient(at 90% 80%, ${hex(400)}, transparent 55%), ${hex(50)}`],
+    ["Mist", `radial-gradient(at 15% 15%, ${hex(300)}, transparent 55%), radial-gradient(at 90% 80%, ${hex(400)}, transparent 55%), ${hex(100)}`],
   ] as const;
   return (
     <div className={THREE}>
@@ -443,10 +443,10 @@ export function Gradients({ shades }: { shades: Shade[] }) {
 const LOGOS: [string, string, React.ReactNode][] = [
   ["Fieldnote", "bg-white text-(--brand-600) border border-neutral-200", <Mark key="m" className="size-12" />],
   ["Halden", "bg-(--brand-600) text-(--on-brand-600)", <path key="p" d="M4 28V4h7v8h10V4h7v24h-7v-9H11v9z" />],
-  ["Orbiter", "bg-(--brand-950) text-(--brand-300)", <path key="p" fillRule="evenodd" d="M16 2a14 14 0 1 1 0 28 14 14 0 0 1 0-28zm0 6a8 8 0 1 0 8 8h-8z" />],
+  ["Orbiter", "bg-(--brand-900) text-(--brand-300)", <path key="p" fillRule="evenodd" d="M16 2a14 14 0 1 1 0 28 14 14 0 0 1 0-28zm0 6a8 8 0 1 0 8 8h-8z" />],
   ["Petal", "bg-(--brand-100) text-(--brand-700)", <path key="p" d="M16 16C16 8 11 3 3 3c0 8 5 13 13 13zm0 0c8 0 13-5 13-13-8 0-13 5-13 13zm0 0c0 8 5 13 13 13 0-8-5-13-13-13zm0 0C8 16 3 21 3 29c8 0 13-5 13-13z" />],
-  ["Stackwell", "bg-(--brand-300) text-(--brand-950)", <path key="p" d="M3 5h26v5H3zM3 13.5h18v5H3zM3 22h10v5H3z" />],
-  ["Northpeak", "bg-(--brand-50) text-(--brand-800)", <path key="p" d="M2 28 13 6l6 12 3-5 8 15z" />],
+  ["Stackwell", "bg-(--brand-300) text-(--brand-900)", <path key="p" d="M3 5h26v5H3zM3 13.5h18v5H3zM3 22h10v5H3z" />],
+  ["Northpeak", "bg-(--brand-200) text-(--brand-800)", <path key="p" d="M2 28 13 6l6 12 3-5 8 15z" />],
 ];
 
 export function Logos() {
@@ -471,12 +471,12 @@ export function Headings() {
           Make the <span className="text-(--brand-600)">important part</span> stand out
         </span>
       </p>
-      <p className={`${tile} bg-(--brand-950) text-white`}>
+      <p className={`${tile} bg-(--brand-900) text-white`}>
         <span>
           Quiet at night, <span className="text-(--brand-300)">still easy to read</span>
         </span>
       </p>
-      <p className={`${tile} bg-(--brand-100) text-(--brand-950)`}>
+      <p className={`${tile} bg-(--brand-100) text-(--brand-900)`}>
         <span>
           Give one word <span className="inline-block rounded-xl bg-(--brand-300) px-3 pb-1.5">a highlight</span>
         </span>

@@ -1,5 +1,5 @@
 /**
- * Shade scales (50–950) built in OKLCH, so equal steps look equally far apart whatever the hue.
+ * Shade scales (100–900) built in OKLCH, so equal steps look equally far apart whatever the hue.
  * The colour you start from is kept exactly as given and the other steps are built around it.
  */
 import { clampChroma, converter } from "culori";
@@ -9,13 +9,13 @@ import { hexToRgb, rgbToHex } from "./match";
 const toOklch = converter("oklch");
 const toRgb = converter("rgb");
 
-export const SHADE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
+export const SHADE_STEPS = [100, 200, 300, 400, 500, 600, 700, 800, 900] as const;
 export type ShadeStep = (typeof SHADE_STEPS)[number];
 
 /** OKLCH lightness each step aims for. */
-const LIGHTNESS = [0.975, 0.945, 0.895, 0.825, 0.735, 0.64, 0.55, 0.47, 0.395, 0.325, 0.24];
+const LIGHTNESS = [0.945, 0.895, 0.825, 0.735, 0.64, 0.55, 0.47, 0.395, 0.325];
 /** Share of the scale's full chroma each step gets: tints and deep shades carry less. */
-const CHROMA = [0.18, 0.32, 0.52, 0.75, 0.92, 1, 1, 0.9, 0.76, 0.62, 0.45];
+const CHROMA = [0.32, 0.52, 0.75, 0.92, 1, 1, 0.9, 0.76, 0.62];
 
 /** Below this chroma a colour is a grey, and its hue is only rounding noise. */
 const GREY_CHROMA = 0.002;
@@ -51,7 +51,7 @@ function parseOklch(hex: string): { l: number; c: number; h: number } {
 }
 
 /** How each step is described, in step order. */
-const TONES = ["Faint", "Very pale", "Pale", "Light", "Soft", "Medium", "Strong", "Deep", "Dark", "Very dark", "Darkest"];
+const TONES = ["Very pale", "Pale", "Light", "Soft", "Medium", "Strong", "Deep", "Dark", "Very dark"];
 
 /** Where each hue family ends on the OKLCH wheel. Past the last one it is pink again. */
 const HUES: [number, string][] = [
@@ -71,7 +71,7 @@ function shadeName(hex: string, step: ShadeStep, hue: string): string {
   return `${TONES[SHADE_STEPS.indexOf(step)]} ${named}`;
 }
 
-/** The 50–950 scale around a colour. The colour itself sits, unchanged, at the step closest to it in lightness. */
+/** The 100–900 scale around a colour. The colour itself sits, unchanged, at the step closest to it in lightness. */
 export function shadeScale(input: string): Shade[] {
   const hex = normalizeHex(input);
   if (!hex) throw new Error(`Not a hex colour: ${input}`);
