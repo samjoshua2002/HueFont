@@ -56,7 +56,7 @@ export function PalettePreview({ shades }: { shades: Shade[] }) {
             aria-controls="preview-panel"
             tabIndex={i === current ? 0 : -1}
             onClick={() => setCurrent(i)}
-            className={`h-11 shrink-0 border-b-2 text-lg focus-visible:-outline-offset-2 ${i === current ? "border-black font-semibold" : "border-transparent text-graphite hover:text-black"}`}
+            className={`h-11 shrink-0 border-b-2 text-base focus-visible:-outline-offset-2 ${i === current ? "border-black font-semibold" : "border-transparent text-graphite hover:text-black"}`}
           >
             {name}
           </button>
