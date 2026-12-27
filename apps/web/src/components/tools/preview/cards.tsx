@@ -2,7 +2,6 @@ import { ArrowUpRight, Clock, CloudMoon, MapPin, Pause, SkipBack, SkipForward } 
 import { WeekRanges } from "./charts";
 import { FakeButton, Panel } from "./parts";
 
-const BARCODE = [2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 3, 2, 1, 1, 4, 1, 2, 3, 1, 2];
 const WAVE = [6, 12, 20, 14, 26, 34, 22, 30, 40, 28, 18, 32, 24, 36, 20, 28, 16, 24, 12, 18, 10, 14, 8];
 /** How many bars of the wave have played. */
 const PLAYED = 9;
@@ -22,8 +21,8 @@ export function Cards() {
 
 function Ticket() {
   return (
-    <div className="flex min-w-0 max-sm:flex-col sm:col-span-2">
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-8 rounded-3xl bg-(--brand-600) p-6 text-(--on-brand-600)">
+    <div className="flex min-w-0 overflow-hidden rounded-3xl max-sm:flex-col sm:col-span-2">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-8 bg-(--brand-600) p-6 text-(--on-brand-600)">
         <p className="flex items-center justify-between font-medium">
           Night ferry
           <span className="rounded-full bg-(--brand-800) px-3 py-1 text-sm text-(--on-brand-800)">Deck B</span>
@@ -42,19 +41,27 @@ function Ticket() {
             <dd>23:05</dd>
           </div>
           <div>
-            <dt>Seat</dt>
-            <dd>14C</dd>
+            <dt>Gate</dt>
+            <dd>2</dd>
           </div>
         </dl>
       </div>
-      {/* The dashed edge is where the stub tears off. */}
-      <div className="flex shrink-0 items-center justify-center gap-4 rounded-3xl border-dashed border-white bg-(--brand-200) p-6 text-(--brand-900) max-sm:border-t-4 sm:w-36 sm:flex-col sm:border-l-4">
-        <div aria-hidden className="flex h-16 flex-1 justify-center gap-[3px] sm:h-auto sm:w-20 sm:flex-col">
-          {BARCODE.map((n, i) => (
-            <span key={i} className="bg-(--brand-900)" style={{ flexGrow: n }} />
-          ))}
-        </div>
-        <span className="text-sm font-semibold">No. 0418</span>
+      {/* The stub tears off along the dots, between two notches cut from the ticket. */}
+      <div className="relative flex shrink-0 justify-between border-dotted border-white bg-(--brand-200) p-6 text-(--brand-900) max-sm:items-center max-sm:border-t-4 sm:w-40 sm:flex-col sm:border-l-4">
+        <span className="absolute -left-3 -top-0.5 size-6 -translate-y-1/2 rounded-full bg-white sm:-left-0.5 sm:top-0 sm:-translate-x-1/2" />
+        <span className="absolute -right-3 -top-0.5 size-6 -translate-y-1/2 rounded-full bg-white sm:-left-0.5 sm:bottom-0 sm:right-auto sm:top-auto sm:-translate-x-1/2 sm:translate-y-1/2" />
+        <svg aria-hidden viewBox="0 0 96 72" className="w-24">
+          <path d="M60 4h9v22h-9z" fill="var(--brand-600)" />
+          <path d="M32 14h24v12H32zM24 26h50v14H24z" fill="var(--brand-100)" />
+          <path d="M31 30h7v5h-7zM45 30h7v5h-7zM59 30h7v5h-7z" fill="var(--brand-700)" />
+          <path d="M8 40h80L77 62H19z" fill="var(--brand-900)" />
+          <path d="M0 57c8-6 16-6 24 0s16 6 24 0 16-6 24 0 16 6 24 0v15H0z" fill="var(--brand-400)" />
+        </svg>
+        <p>
+          <span className="block text-sm">Seat</span>
+          <span className="block text-4xl font-semibold tracking-tight">14C</span>
+          <span className="mt-1 block text-sm">No. 0418</span>
+        </p>
       </div>
     </div>
   );
