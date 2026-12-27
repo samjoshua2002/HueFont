@@ -1,7 +1,7 @@
 import { normalizeHex } from "@huefont/core";
 
 const BASE = "/tools/palette-maker";
-export const DEFAULT_HEX = "#3D5A80";
+export const DEFAULT_HEX = "#444CF7";
 
 export const paletteMakerPath = (hex: string) => `${BASE}/${hex.replace("#", "")}`;
 
