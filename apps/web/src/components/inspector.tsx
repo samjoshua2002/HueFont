@@ -127,11 +127,11 @@ export function Inspector({ url, mode }: { url: string; mode: ScanMode }) {
 
   return (
     <>
-      <Nav>
+      <Nav hideContactOnMobile>
         <Link
           href="/style-scanner"
           onClick={clearCompletedScan}
-          className="shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white sm:px-4 sm:py-2"
+          className="shrink-0 whitespace-nowrap rounded-full bg-white px-2.5 py-1.5 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white sm:px-4 sm:py-2"
         >
           New scan
         </Link>

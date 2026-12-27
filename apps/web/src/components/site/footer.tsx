@@ -45,7 +45,7 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
       <div className="relative mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-6 border-t border-white/15 px-5 py-8 text-sm text-white/60 sm:px-8 lg:px-12">
         <div className="flex items-center gap-3">
           <LogoMark size={22} className="text-white" />
-          <span>Style Scanner and Image Color Extractor.</span>
+          <span>Style Scanner, Image Color Extractor and Palette Maker.</span>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-6">
           <Link href="/style-scanner" className="hover:text-white">
@@ -53,6 +53,9 @@ export function CtaFooter({ showCta = true }: { showCta?: boolean }) {
           </Link>
           <Link href="/tools/image-colours" className="hover:text-white">
             Image Color Extractor
+          </Link>
+          <Link href="/tools/palette-maker" className="hover:text-white">
+            Palette Maker
           </Link>
           <Link href="/#faq" className="hover:text-white">
             FAQ

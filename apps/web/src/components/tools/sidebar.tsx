@@ -14,7 +14,7 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
     title: "Colour",
     tools: [
       { href: "/tools/image-colours", label: "Image colours", icon: Pipette },
-      { label: "Palette maker", icon: Rows3 },
+      { href: "/tools/palette-maker", label: "Palette maker", icon: Rows3 },
       { label: "Contrast check", icon: Contrast },
     ],
   },
@@ -22,7 +22,7 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
 
 export function ToolsSidebar({ mobile = true }: { mobile?: boolean }) {
   const path = usePathname();
-  const active = (href: string) => path === href || (href === "/" && path.startsWith("/inspect"));
+  const active = (href: string) => path === href || path.startsWith(href === "/" ? "/inspect" : `${href}/`);
   return (
     <nav
       aria-label="Tools"

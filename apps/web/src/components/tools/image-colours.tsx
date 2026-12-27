@@ -6,6 +6,7 @@ import { Check, Code2, Lock, Pipette, Search, Sparkles, Upload, X } from "lucide
 import { deltaE, hexToRgb, hslToHex, quantize, rgbToHex, toCmyk, toHsl } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
 import { SideRays } from "@/components/fx/side-rays";
+import { MakeShadesLink } from "@/components/make-shades-link";
 import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
 import { PhotoSuggestions } from "./photo-suggestions";
@@ -523,6 +524,7 @@ function ColourPanel({
           </div>
         ))}
       </dl>
+      <MakeShadesLink hex={hex} className="mt-4 h-11 rounded-xl border border-black px-5 text-[15px] font-semibold" />
     </aside>
   );
 }

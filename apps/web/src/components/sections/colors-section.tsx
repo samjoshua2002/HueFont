@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { formatColor, inkFor, toCmyk, toHsb, type ColorFormat, type ColorReport } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
+import { ExportPanel } from "@/components/export-panel";
+import { MakeShadesLink } from "@/components/make-shades-link";
 import { paletteCss, paletteJson, paletteTailwind } from "@/lib/exports";
 import { SectionHeading } from "./section-heading";
 
@@ -47,8 +49,6 @@ const EXPORTS = [
 
 export function ColorsSection({ colors, imagePalette }: { colors: ColorReport[]; imagePalette: ColorReport[] }) {
   const [colorFormat, setColorFormat] = useState<ColorFormat>("hex");
-  const [format, setFormat] = useState<(typeof EXPORTS)[number][0]>("css");
-  const exporter = EXPORTS.find((e) => e[0] === format)!;
   const shown = colors.slice(0, 24);
 
   return (
@@ -124,6 +124,7 @@ export function ColorsSection({ colors, imagePalette }: { colors: ColorReport[];
                         {Math.max(1, Math.round(c.share * 100))}% of the page, {c.roles.filter((r) => r !== "variable").map((r) => ROLE_WORD[r]).join(", ") || "variable"}
                       </p>
                       {c.variables.length > 0 && <p className="truncate text-graphite">{c.variables.join(", ")}</p>}
+                      <MakeShadesLink hex={c.hex} className="mt-1 py-1 font-semibold underline underline-offset-4" />
                     </div>
                   </div>
                 </li>
@@ -144,10 +145,11 @@ export function ColorsSection({ colors, imagePalette }: { colors: ColorReport[];
                 {imagePalette.map((c, i) => {
                   const code = formatColor(c, colorFormat);
                   return (
-                    <li key={`${c.hex}-${i}`} className="min-w-24 flex-1" style={{ flexGrow: Math.max(c.share * 10, 0.5) }}>
+                    <li key={`${c.hex}-${i}`} className="min-w-28 flex-1 bg-sheet" style={{ flexGrow: Math.max(c.share * 10, 0.5) }}>
                       <CopyButton value={code} label={`Copy ${code}`} className="numeric flex h-20 w-full items-end justify-between gap-1 p-2 text-xs" style={{ background: c.hex, color: inkFor(c) }}>
                         <span className="truncate">{code}</span>
                       </CopyButton>
+                      <MakeShadesLink hex={c.hex} className="w-full whitespace-nowrap px-2 py-2 text-xs font-semibold underline underline-offset-4" />
                     </li>
                   );
                 })}
@@ -155,29 +157,7 @@ export function ColorsSection({ colors, imagePalette }: { colors: ColorReport[];
             </div>
           )}
 
-          <div className="mt-10 border border-ink bg-sheet">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink px-4 py-3">
-              <div role="tablist" aria-label="Export format" className="flex flex-wrap gap-1">
-                {EXPORTS.map(([key, label]) => (
-                  <button
-                    key={key}
-                    role="tab"
-                    aria-selected={format === key}
-                    onClick={() => setFormat(key)}
-                    className={`rounded-full px-3 py-1.5 text-sm ${format === key ? "bg-ink text-sheet" : "hover:bg-well"}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <CopyButton value={exporter[2](colors)} label={`Copy palette as ${exporter[1]}`} className="rounded-full border border-ink px-4 py-1.5 text-sm hover:bg-ink hover:text-sheet">
-                Copy
-              </CopyButton>
-            </div>
-            <pre className="max-h-72 overflow-auto p-4 text-xs leading-relaxed">
-              <code>{exporter[2](colors)}</code>
-            </pre>
-          </div>
+          <ExportPanel options={EXPORTS.map(([key, label, build]) => ({ key, label, code: build(colors) }))} className="mt-10" />
         </>
       )}
     </section>

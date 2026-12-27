@@ -13,14 +13,25 @@ const TOOL_LINKS = [
     label: "Image Color Extractor",
     match: (p: string) => p.startsWith("/tools/image-colours") || p.startsWith("/image-color-extractor"),
   },
+  { href: "/tools/palette-maker", label: "Palette Maker", match: (p: string) => p.startsWith("/tools/palette-maker") },
 ];
 
 /**
- * Fixed top navigation containing the HueFont logo on the left, with the two
- * core tools (Style Scanner & Image Color Extractor) and Contact us CTA aligned
- * on the right. Transparent over dark heroes, solid white on scroll or `solid`.
+ * Fixed top navigation containing the HueFont logo on the left, with the
+ * tools (Style Scanner, Image Color Extractor & Palette Maker) and Contact us CTA
+ * aligned on the right. Transparent over dark heroes, solid white on scroll or `solid`.
+ * `hideContactOnMobile` drops the Contact us CTA below `sm` to make room for `children`;
+ * it stays reachable from the mobile menu.
  */
-export function Nav({ children, solid = false }: { children?: React.ReactNode; solid?: boolean }) {
+export function Nav({
+  children,
+  solid = false,
+  hideContactOnMobile = false,
+}: {
+  children?: React.ReactNode;
+  solid?: boolean;
+  hideContactOnMobile?: boolean;
+}) {
   const pathname = usePathname() ?? "/";
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -43,11 +54,11 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
           : "pointer-events-none border-b border-transparent bg-transparent text-white"
       }`}
     >
-      <div className="pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-4 sm:px-8 lg:px-12">
+      <div className="pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-12">
         <Logo />
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <nav aria-label="Main" className="hidden items-center gap-1.5 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1.5 lg:flex">
             {TOOL_LINKS.map((l) => {
               const active = l.match(pathname);
               return (
@@ -78,7 +89,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
             aria-current={pathname === "/contact" ? "page" : undefined}
             className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity hover:opacity-90 sm:px-4.5 sm:py-2 ${
               isSolid ? "bg-black text-white" : "bg-white text-black"
-            }`}
+            } ${hideContactOnMobile ? "max-sm:hidden" : ""}`}
           >
             Contact us
           </Link>
@@ -88,7 +99,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-current/25 md:hidden"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-current/25 lg:hidden"
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -98,7 +109,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className={`pointer-events-auto border-t px-5 py-4 md:hidden ${
+          className={`pointer-events-auto border-t px-5 py-4 sm:px-8 lg:hidden ${
             isSolid ? "border-black/10 bg-white text-black" : "border-white/15 bg-black/95 text-white backdrop-blur-md"
           }`}
         >
