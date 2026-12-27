@@ -26,12 +26,11 @@ export interface Shade {
   step: ShadeStep;
   /** Uppercase #RRGGBB. */
   hex: string;
+  /** Plain description, such as "Deep blue". */
+  name: string;
   /** True for the step that holds the input colour. */
   isInput: boolean;
 }
-
-export type ShadeScaleName = "brand" | "neutral" | "success" | "warning" | "error";
-export type ShadeScales = Record<ShadeScaleName, Shade[]>;
 
 /** "#abc", "abc", "#aabbcc" or "aabbcc" → "#AABBCC". Anything else → null. */
 export function normalizeHex(input: string): string | null {
@@ -51,8 +50,26 @@ function parseOklch(hex: string): { l: number; c: number; h: number } {
   return c < GREY_CHROMA ? { l, c: 0, h: 0 } : { l, c, h: h ?? 0 };
 }
 
-const scaleFrom = (peak: number, h: number): Shade[] =>
-  SHADE_STEPS.map((step, i) => ({ step, hex: oklchToHex(LIGHTNESS[i], peak * CHROMA[i], h), isInput: false }));
+/** How each step is described, in step order. */
+const TONES = ["Faint", "Very pale", "Pale", "Light", "Soft", "Medium", "Strong", "Deep", "Dark", "Very dark", "Darkest"];
+
+/** Where each hue family ends on the OKLCH wheel. Past the last one it is pink again. */
+const HUES: [number, string][] = [
+  [8, "pink"], [20, "rose"], [38, "red"], [62, "orange"], [82, "amber"], [112, "yellow"], [138, "lime"], [170, "green"],
+  [200, "teal"], [225, "cyan"], [270, "blue"], [284, "indigo"], [298, "violet"], [318, "purple"], [342, "magenta"], [360, "pink"],
+];
+/** Some hues go by another name once they are dark or pale. */
+const DARK_NAMES: Record<string, string> = { orange: "brown", amber: "brown", yellow: "olive", lime: "olive green" };
+const PALE_NAMES: Record<string, string> = { red: "pink" };
+/** Below this chroma, at its strongest step, a scale reads as grey. */
+const GREY_SCALE_CHROMA = 0.025;
+
+function shadeName(hex: string, step: ShadeStep, hue: string): string {
+  if (hex === "#FFFFFF") return "White";
+  if (hex === "#000000") return "Black";
+  const named = (step >= 600 && DARK_NAMES[hue]) || (step <= 300 && PALE_NAMES[hue]) || hue;
+  return `${TONES[SHADE_STEPS.indexOf(step)]} ${named}`;
+}
 
 /** The 50–950 scale around a colour. The colour itself sits, unchanged, at the step closest to it in lightness. */
 export function shadeScale(input: string): Shade[] {
@@ -71,33 +88,14 @@ export function shadeScale(input: string): Shade[] {
   const lightnessGap = l - LIGHTNESS[at];
   const chromaGap = peak > 0 ? c / (peak * CHROMA[at]) : 1;
 
+  const hue = peak < GREY_SCALE_CHROMA ? "grey" : HUES.find(([end]) => h <= end)![1];
+
   return SHADE_STEPS.map((step, i) => {
-    if (i === at) return { step, hex, isInput: true };
+    if (i === at) return { step, hex, name: shadeName(hex, step, hue), isInput: true };
     const pull = 0.5 ** Math.abs(i - at);
-    return {
-      step,
-      hex: oklchToHex(LIGHTNESS[i] + lightnessGap * pull, peak * CHROMA[i] * chromaGap ** pull, h),
-      isInput: false,
-    };
+    const shade = oklchToHex(LIGHTNESS[i] + lightnessGap * pull, peak * CHROMA[i] * chromaGap ** pull, h);
+    return { step, hex: shade, name: shadeName(shade, step, hue), isInput: false };
   });
-}
-
-/** Greys with a trace of the colour's hue. A grey, black or white input gives pure greys. */
-export function neutralScale(input: string): Shade[] {
-  const { c, h } = parseOklch(input);
-  return scaleFrom(Math.min(c * 0.15, 0.018), h);
-}
-
-/** Fixed hues and chroma, so the meaning holds whatever the brand colour is. */
-const STATUS_SCALES = {
-  success: scaleFrom(0.16, 150),
-  warning: scaleFrom(0.16, 75),
-  error: scaleFrom(0.21, 26),
-};
-
-/** The colour's own scale, a matching neutral, and success, warning and error. */
-export function shadeScales(input: string): ShadeScales {
-  return { brand: shadeScale(input), neutral: neutralScale(input), ...STATUS_SCALES };
 }
 
 /** WCAG AA contrast for normal-size text. */

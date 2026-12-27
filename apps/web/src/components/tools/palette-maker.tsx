@@ -2,24 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AA_CONTRAST, hexContrast, normalizeHex, shadeScales, textOn, type Shade, type ShadeScaleName } from "@huefont/core";
+import { AA_CONTRAST, hexContrast, normalizeHex, shadeScale, textOn, type Shade } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
 import { ExportPanel } from "@/components/export-panel";
-import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
+import { SiteFooter } from "@/components/site/site-footer";
 import { paletteCss, paletteTailwind, shadeColors, shadesJson } from "@/lib/exports";
 import { DEFAULT_HEX, paletteMakerPath, readHexSegment } from "@/lib/palette-url";
 import { PalettePreview } from "./palette-preview";
 
 /** Dragging in the colour picker fires constantly, and browsers limit how often the address may change. */
 const URL_DELAY_MS = 250;
-
-const SUPPORTING: [ShadeScaleName, string, string][] = [
-  ["neutral", "Neutral", "Greys with a trace of your colour, for text, borders and backgrounds."],
-  ["success", "Success", "For confirmations and completed states."],
-  ["warning", "Warning", "For things that need attention soon."],
-  ["error", "Error", "For failures and destructive actions."],
-];
 
 /** Turn one colour into a full set of shades, check their contrast, try them out and export them. */
 export function PaletteMaker() {
@@ -74,16 +67,15 @@ export function PaletteMaker() {
     apply(next);
   };
 
-  const scales = useMemo(() => shadeScales(hex), [hex]);
+  const shades = useMemo(() => shadeScale(hex), [hex]);
   const exports = useMemo(() => {
-    const colors = shadeColors(scales);
+    const colors = shadeColors(shades);
     return [
       { key: "css", label: "CSS variables", code: paletteCss(colors) },
       { key: "tailwind", label: "Tailwind v4 theme", code: paletteTailwind(colors) },
-      { key: "json", label: "JSON", code: shadesJson(scales) },
+      { key: "json", label: "JSON", code: shadesJson(shades) },
     ];
-  }, [scales]);
-  const inputStep = scales.brand.find((s) => s.isInput)!.step;
+  }, [shades]);
 
   return (
     <>
@@ -142,36 +134,14 @@ export function PaletteMaker() {
         </div>
 
         <section aria-labelledby="shades-heading">
-          <h2 id="shades-heading" className="display text-[1.9rem]">
-            Shades
-          </h2>
-          <p className="mb-5 mt-2 max-w-[75ch] text-sm text-graphite">
-            {hex} sits unchanged at step {inputStep}. Click a shade to copy it. The figures are its contrast{" "}
-            <Against ink="#FFFFFF" /> against white and <Against ink="#111111" /> against #111111. Normal-size text needs {AA_CONTRAST}:1 to pass AA.
-          </p>
-          <ShadeRow name="brand" shades={scales.brand} tall />
-        </section>
-
-        <section aria-labelledby="supporting-heading">
-          <h2 id="supporting-heading" className="display mb-5 text-[1.9rem]">
-            Supporting colours
-          </h2>
-          <div className="flex flex-col gap-8">
-            {SUPPORTING.map(([name, title, use]) => (
-              <div key={name}>
-                <h3 className="font-semibold">{title}</h3>
-                <p className="mb-3 text-sm text-graphite">{use}</p>
-                <ShadeRow name={name} shades={scales[name]} />
-              </div>
-            ))}
-          </div>
+          <Shades shades={shades} />
         </section>
 
         <section aria-labelledby="preview-heading">
           <h2 id="preview-heading" className="display mb-5 text-[1.9rem]">
             Preview
           </h2>
-          <PalettePreview scales={scales} />
+          <PalettePreview shades={shades} />
         </section>
 
         <section aria-labelledby="export-heading">
@@ -181,60 +151,84 @@ export function PaletteMaker() {
           <ExportPanel options={exports} />
         </section>
       </main>
-      <CtaFooter showCta={false} />
+      <SiteFooter />
     </>
   );
 }
 
-/** Eleven shades: a list on small screens, a strip of columns on wide ones. */
-function ShadeRow({ name, shades, tall = false }: { name: ShadeScaleName; shades: Shade[]; tall?: boolean }) {
+/** Every shade as a tile that copies its code. Contrast figures stay out of the way until asked for. */
+function Shades({ shades }: { shades: Shade[] }) {
+  const [contrast, setContrast] = useState(false);
+  const input = shades.find((s) => s.isInput)!;
+
   return (
-    <ul className="grid grid-cols-1 overflow-hidden rounded-2xl border border-black sm:max-xl:grid-cols-2 xl:grid-cols-11">
-      {shades.map(({ step, hex, isInput }) => (
-        <li key={step} className="flex min-w-0 xl:flex-col">
-          <CopyButton
-            value={hex}
-            label={`Copy ${name} ${step}, ${hex}${isInput ? ", your colour" : ""}`}
-            className={`min-h-14 min-w-0 flex-1 justify-between gap-2 px-3 py-2 text-left focus-visible:-outline-offset-4 focus-visible:outline-current xl:w-full xl:flex-none xl:items-end xl:px-2.5 ${tall ? "xl:h-32" : "xl:h-20"}`}
-            style={{ background: hex, color: textOn(hex) }}
-          >
-            <span className="min-w-0">
-              {isInput && <span className="block text-xs">Your colour</span>}
-              <span className="block text-sm font-semibold">{step}</span>
-              <span className="block font-mono text-xs">{hex}</span>
-            </span>
-          </CopyButton>
-          <dl className="flex w-[9.5rem] shrink-0 flex-col justify-center gap-0.5 border-b border-rule px-3 py-2 text-xs xl:w-full xl:border-b-0 xl:px-2.5">
-            <Contrast hex={hex} against="#FFFFFF" label="White" />
-            <Contrast hex={hex} against="#111111" label="#111111" />
-          </dl>
-        </li>
-      ))}
-    </ul>
+    <>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h2 id="shades-heading" className="display text-[1.9rem]">
+            Shades
+          </h2>
+          <p className="mt-2 text-graphite">Your colour is {input.step}. Click any shade to copy its code.</p>
+        </div>
+        <button
+          type="button"
+          aria-expanded={contrast}
+          onClick={() => setContrast((c) => !c)}
+          className="h-11 rounded-full border border-rule px-5 font-semibold hover:border-black"
+        >
+          {contrast ? "Hide contrast" : "Show contrast"}
+        </button>
+      </div>
+
+      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-4 sm:gap-2 md:grid-cols-6 xl:grid-cols-11">
+        {shades.map(({ step, hex, name, isInput }) => (
+          <li key={step} className="min-w-0 max-sm:flex max-sm:items-center max-sm:gap-2.5">
+            <CopyButton
+              value={hex}
+              label={`Copy ${name}, brand ${step}, ${hex}${isInput ? ", your colour" : ""}`}
+              className="relative h-12 w-full min-w-0 rounded-xl px-3 text-left ring-1 ring-inset ring-black/5 sm:h-32 sm:rounded-2xl sm:px-2.5 sm:py-3 [&>svg]:absolute [&>svg]:right-2.5 [&>svg]:top-[17px] [&>svg]:opacity-0 max-sm:[&>svg]:right-[5.6rem] hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-[label=Copied]:[&>svg]:opacity-100"
+              style={{ background: hex, color: textOn(hex) }}
+            >
+              <span className="flex h-full w-full items-center justify-between sm:flex-col sm:items-start">
+                <span className="flex items-center gap-1.5 font-semibold">
+                  {step}
+                  {isInput && <span className="size-1.5 rounded-full bg-current" />}
+                </span>
+                <span className="tracking-tight">{hex}</span>
+              </span>
+            </CopyButton>
+            {contrast && (
+              <dl className="flex shrink-0 flex-col gap-1 max-sm:w-[5.5rem] sm:mt-2.5">
+                <Contrast hex={hex} ink="#FFFFFF" label="White" />
+                <Contrast hex={hex} ink="#000000" label="Black" />
+              </dl>
+            )}
+          </li>
+        ))}
+      </ul>
+      {contrast && (
+        <p className="mt-4 text-graphite">
+          White and black text on each shade, with its contrast. <b className="font-semibold text-black">Bold</b> passes AA, which needs {AA_CONTRAST}:1.
+        </p>
+      )}
+    </>
   );
 }
 
-function Contrast({ hex, against, label }: { hex: string; against: string; label: string }) {
-  const ratio = hexContrast(hex, against);
+function Contrast({ hex, ink, label }: { hex: string; ink: string; label: string }) {
+  const ratio = hexContrast(hex, ink);
   const pass = ratio >= AA_CONTRAST;
   return (
-    <div className="flex items-center gap-1.5">
-      <dt className="flex items-center gap-1.5 max-xl:w-[4.5rem]">
-        <Against ink={against} />
-        <span className="xl:sr-only">{label}</span>
+    <div className={`flex items-center gap-2 leading-none ${pass ? "font-semibold" : "text-graphite"}`}>
+      <dt className="rounded-md px-1.5 py-1 font-semibold ring-1 ring-inset ring-black/5" style={{ background: hex, color: ink }}>
+        <span aria-hidden>Aa</span>
+        <span className="sr-only">{label} text</span>
       </dt>
       {/* Rounded down, so a shade that just misses never shows as 4.50. */}
-      <dd className="numeric flex flex-1 justify-between gap-1">
-        <span>{(Math.floor(ratio * 100) / 100).toFixed(2)}</span>
-        <span className={pass ? "font-semibold" : "text-graphite"}>
-          <span className="sr-only">AA </span>
-          {pass ? "Pass" : "Fail"}
-        </span>
+      <dd className="numeric">
+        {(Math.floor(ratio * 100) / 100).toFixed(2)}
+        <span className="sr-only">{pass ? " passes AA" : " fails AA"}</span>
       </dd>
     </div>
   );
 }
-
-const Against = ({ ink }: { ink: string }) => (
-  <span aria-hidden className="inline-block size-2.5 shrink-0 rounded-[3px] border border-black" style={{ background: ink }} />
-);

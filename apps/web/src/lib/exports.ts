@@ -1,4 +1,4 @@
-import { hexToRgb, toCmyk, toHsb, type ColorReport, type ScanReport, type ShadeScales, type TypeStyle } from "@huefont/core";
+import { hexToRgb, toCmyk, toHsb, type ColorReport, type ScanReport, type Shade, type TypeStyle } from "@huefont/core";
 
 const slug = (s: string) =>
   s
@@ -49,21 +49,14 @@ export function paletteJson(colors: ColorReport[]): string {
 }
 
 /** Every shade as a palette colour named "brand-500", for paletteCss and paletteTailwind. */
-export function shadeColors(scales: ShadeScales): ColorReport[] {
-  return Object.entries(scales).flatMap(([name, shades]) =>
-    shades.map(({ step, hex }) => ({ hex, rgb: hexToRgb(hex), alpha: 1, share: 0, roles: [], variables: [`--${name}-${step}`] })),
-  );
+export function shadeColors(shades: Shade[]): ColorReport[] {
+  return shades.map(({ step, hex }) => ({ hex, rgb: hexToRgb(hex), alpha: 1, share: 0, roles: [], variables: [`--brand-${step}`] }));
 }
 
-/** Shades grouped by scale, then step: { brand: { 50: { hex, rgb, … } } }. */
-export function shadesJson(scales: ShadeScales): string {
+/** Shades by step: { brand: { 50: { hex, rgb, … } } }. */
+export function shadesJson(shades: Shade[]): string {
   return JSON.stringify(
-    Object.fromEntries(
-      Object.entries(scales).map(([name, shades]) => [
-        name,
-        Object.fromEntries(shades.map(({ step, hex }) => [step, colorCodes({ hex, rgb: hexToRgb(hex) })])),
-      ]),
-    ),
+    { brand: Object.fromEntries(shades.map(({ step, hex }) => [step, colorCodes({ hex, rgb: hexToRgb(hex) })])) },
     null,
     2,
   );
