@@ -1,55 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Bell, Check, ChartPie, Heart, House, MessageCircle, Plus, Search, Settings, Users, Wallet } from "lucide-react";
+import { Bell, Check, ChartPie, Heart, House, MessageCircle, Plus, Search, Settings, Users, Wallet } from "lucide-react";
 import { SHADE_STEPS, type Shade } from "@huefont/core";
 import { CopyButton } from "@/components/copy-button";
-import { AreaChart, ChannelBars, Donut, Heatmap, money, SPENDING_TOTAL, StackedBars } from "./charts";
-import { FakeButton, Mark, Panel, Photo, TintedCard } from "./parts";
+import { AreaChart, ChannelBars, CommuteGrid, EnergyLayers, Heatmap } from "./charts";
+import { FakeButton, Mark, Panel, Photo } from "./parts";
+import { mark } from "./shade-tip";
 
 const THREE = "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3";
-
-const POSTS = [
-  ["budget", "A calmer way to plan your month", "6 min"],
-  ["desk", "Set up a desk you want to sit at", "4 min"],
-  ["meeting", "Shorter meetings, better decisions", "8 min"],
-] as const;
-
-export function Cards() {
-  return (
-    <div className={THREE}>
-      <TintedCard tint={100} photo="budget">Plan your spending</TintedCard>
-      <Panel>
-        <p className="flex items-start justify-between text-lg font-medium">
-          Spending
-          <span className="grid size-8 place-items-center rounded-full bg-(--brand-100) text-(--brand-800)">
-            <ArrowUpRight size={18} aria-hidden />
-          </span>
-        </p>
-        <p className="text-3xl font-medium tracking-tight">{money(SPENDING_TOTAL)}</p>
-        <StackedBars />
-      </Panel>
-      <TintedCard tint={300} photo="headset">Step inside</TintedCard>
-      <Panel title="By category">
-        <Donut />
-      </Panel>
-      <TintedCard tint={200} photo="team">Work better together</TintedCard>
-      <Panel title="Journal">
-        <ul className="mt-5 flex flex-1 flex-col justify-between gap-5">
-          {POSTS.map(([photo, title, time]) => (
-            <li key={title} className="flex items-center gap-4">
-              <Photo name={photo} className="size-24 shrink-0 rounded-2xl" />
-              <div>
-                <p className="text-lg font-medium leading-snug">{title}</p>
-                <p className="mt-1 text-sm text-(--brand-700)">{time} read</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-    </div>
-  );
-}
 
 export function Website() {
   return (
@@ -128,7 +87,7 @@ export function Branding({ shades }: { shades: Shade[] }) {
       </div>
       <div className="relative min-h-72 overflow-hidden rounded-3xl bg-(--brand-500)">
         <Photo name="office" className="absolute inset-0 bg-transparent mix-blend-luminosity" />
-        <div className="absolute inset-0 bg-gradient-to-t from-(--brand-900) to-transparent" />
+        <div {...mark(500, 900)} className="absolute inset-0 bg-gradient-to-t from-(--brand-900) to-transparent" />
         <p className="absolute inset-x-6 bottom-6 text-3xl font-semibold leading-tight text-white">Good questions, well kept.</p>
       </div>
       <div aria-hidden className="grid min-h-72 grid-cols-4 overflow-hidden rounded-3xl bg-(--brand-900)">
@@ -230,7 +189,7 @@ export function Components() {
   const [alerts, setAlerts] = useState(true);
   const [period, setPeriod] = useState("Month");
   const [volume, setVolume] = useState(60);
-  const button = `h-11 rounded-xl px-4 text-sm font-semibold transition-colors ${FOCUS}`;
+  const button = `h-11 rounded-xl px-4 text-sm font-semibold ${FOCUS}`;
   return (
     <div className={THREE}>
       <Panel title="Buttons">
@@ -267,7 +226,7 @@ export function Components() {
             aria-checked={alerts}
             aria-labelledby="preview-alerts"
             onClick={() => setAlerts((a) => !a)}
-            className={`flex h-7 w-12 items-center rounded-full p-1 transition-colors ${FOCUS} ${alerts ? "bg-(--brand-600)" : "bg-neutral-400"}`}
+            className={`flex h-7 w-12 items-center rounded-full p-1 ${FOCUS} ${alerts ? "bg-(--brand-600)" : "bg-neutral-400"}`}
           >
             <span className={`size-5 rounded-full bg-white shadow transition-transform ${alerts ? "translate-x-5" : ""}`} />
           </button>
@@ -358,7 +317,7 @@ export function Apps() {
             <circle cx="60" cy="60" r="52" className="stroke-(--brand-700)" />
             <circle cx="60" cy="60" r="52" pathLength="100" strokeDasharray="70 100" className="stroke-(--brand-300)" />
           </svg>
-          <p className="absolute inset-0 flex flex-col items-center justify-center">
+          <p className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center [&>span]:pointer-events-auto">
             <span className="text-5xl font-semibold tracking-tight">5.6</span>
             <span className="text-sm text-(--brand-200)">km, 70%</span>
           </p>
@@ -401,14 +360,14 @@ export function Charts() {
       <Panel title="Where visits come from" note="Share of all visits">
         <ChannelBars />
       </Panel>
-      <Panel title="Spending" note="Per month">
-        <StackedBars />
+      <Panel title="Energy at home" note="Kilowatt hours per month">
+        <EnergyLayers />
       </Panel>
       <Panel title="Orders by weekday">
         <Heatmap />
       </Panel>
-      <Panel title="By category">
-        <Donut />
+      <Panel title="Getting to work" note="Out of every 100 people">
+        <CommuteGrid />
       </Panel>
     </div>
   );
@@ -417,17 +376,17 @@ export function Charts() {
 export function Gradients({ shades }: { shades: Shade[] }) {
   const hex = (step: (typeof SHADE_STEPS)[number]) => shades.find((s) => s.step === step)!.hex;
   const gradients = [
-    ["Soft", `linear-gradient(135deg, ${hex(100)}, ${hex(300)})`],
-    ["Bright", `linear-gradient(135deg, ${hex(300)}, ${hex(600)})`],
-    ["Deep", `linear-gradient(135deg, ${hex(600)}, ${hex(900)})`],
-    ["Glow", `radial-gradient(circle at 50% 110%, ${hex(300)}, ${hex(700)} 55%, ${hex(900)})`],
-    ["Dawn", `linear-gradient(180deg, ${hex(900)}, ${hex(500)} 60%, ${hex(100)})`],
-    ["Mist", `radial-gradient(at 15% 15%, ${hex(300)}, transparent 55%), radial-gradient(at 90% 80%, ${hex(400)}, transparent 55%), ${hex(100)}`],
+    ["Soft", `linear-gradient(135deg, ${hex(100)}, ${hex(300)})`, [100, 300]],
+    ["Bright", `linear-gradient(135deg, ${hex(300)}, ${hex(600)})`, [300, 600]],
+    ["Deep", `linear-gradient(135deg, ${hex(600)}, ${hex(900)})`, [600, 900]],
+    ["Glow", `radial-gradient(circle at 50% 110%, ${hex(300)}, ${hex(700)} 55%, ${hex(900)})`, [300, 700, 900]],
+    ["Dawn", `linear-gradient(180deg, ${hex(900)}, ${hex(500)} 60%, ${hex(100)})`, [900, 500, 100]],
+    ["Mist", `radial-gradient(at 15% 15%, ${hex(300)}, transparent 55%), radial-gradient(at 90% 80%, ${hex(400)}, transparent 55%), ${hex(100)}`, [100, 300, 400]],
   ] as const;
   return (
     <div className={THREE}>
-      {gradients.map(([name, css]) => (
-        <div key={name} className="flex h-72 flex-col justify-end overflow-hidden rounded-3xl p-3" style={{ background: css }}>
+      {gradients.map(([name, css, steps]) => (
+        <div key={name} {...mark(...steps)} className="flex h-72 flex-col justify-end overflow-hidden rounded-3xl p-3" style={{ background: css }}>
           <div className="flex items-center justify-between rounded-2xl bg-white py-2 pl-4 pr-2 text-sm font-semibold">
             {name}
             <CopyButton value={`background: ${css};`} label={`Copy CSS for the ${name} gradient`} className={`h-9 rounded-xl bg-neutral-100 px-3 hover:bg-neutral-200 ${FOCUS}`}>
@@ -482,7 +441,7 @@ export function Headings() {
         </span>
       </p>
       <p className={`${tile} border border-neutral-200 bg-white`}>
-        <span className="bg-gradient-to-r from-(--brand-500) to-(--brand-900) bg-clip-text pb-1 text-transparent">Let one colour run into the next</span>
+        <span {...mark(500, 900)} className="bg-gradient-to-r from-(--brand-500) to-(--brand-900) bg-clip-text pb-1 text-transparent">Let one colour run into the next</span>
       </p>
       <p className={`${tile} bg-(--brand-600) text-(--on-brand-600) lg:col-span-2`}>Fill the whole page when you mean it</p>
     </div>

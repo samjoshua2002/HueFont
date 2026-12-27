@@ -1,11 +1,11 @@
 import { mark, marks } from "./shade-tip";
 
-const SPENDING = {
-  labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+const ENERGY = {
+  labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"],
   series: [
-    { name: "Housing", step: 700, values: [980, 720, 460, 1480, 980, 460] },
-    { name: "Food", step: 500, values: [720, 460, 520, 460, 720, 960] },
-    { name: "Travel", step: 300, values: [460, 700, 210, 220, 700, 220] },
+    { name: "Heating", step: 700, values: [210, 190, 150, 90, 50, 30, 25, 30] },
+    { name: "Appliances", step: 500, values: [90, 85, 95, 90, 100, 110, 120, 115] },
+    { name: "Lighting", step: 300, values: [70, 60, 50, 40, 30, 25, 25, 35] },
   ],
 };
 const VISITS = {
@@ -15,18 +15,19 @@ const VISITS = {
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const fill = (step: number) => `var(--brand-${step})`;
-export const money = (n: number) => `$${n.toLocaleString("en-US")}`;
-export const SPENDING_TOTAL = sum(SPENDING.series.flatMap((s) => s.values));
 
 const ACTIVE = "data-active:relative data-active:z-10 data-active:outline-2 data-active:outline-offset-2 data-active:outline-neutral-950";
 
-export function StackedBars({ className = "h-56" }: { className?: string }) {
-  const { labels, series } = SPENDING;
-  const max = Math.max(...labels.map((_, i) => sum(series.map((s) => s.values[i]))));
+/** Layers that add up, so the top edge is the total. */
+export function EnergyLayers() {
+  const { labels, series } = ENERGY;
+  const last = labels.length - 1;
+  const max = 400;
+  const edge = (upTo: number) => labels.map((_, i) => `${(i / last) * 100},${100 - (sum(series.slice(0, upTo).map((s) => s.values[i])) / max) * 100}`);
 
   return (
-    <div className="mt-auto pt-5">
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
+    <div className="mt-5 flex flex-1 flex-col text-xs text-neutral-600">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {series.map((s) => (
           <li key={s.name} className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-[3px]" style={{ background: fill(s.step) }} />
@@ -36,81 +37,105 @@ export function StackedBars({ className = "h-56" }: { className?: string }) {
       </ul>
       <div
         role="img"
-        aria-label={`Stacked bar chart of spending per month. ${labels.map((m, i) => `${m}: ${series.map((s) => `${s.name} ${money(s.values[i])}`).join(", ")}`).join(". ")}.`}
-        {...marks(series.length, -1)}
-        className={`mt-4 flex border-b border-neutral-300 ${className}`}
+        aria-label={`Stacked area chart of energy used per month, in kilowatt hours. ${labels.map((m, i) => `${m}: ${series.map((s) => `${s.name} ${s.values[i]}`).join(", ")}`).join(". ")}.`}
+        {...marks(1, -1)}
+        className="relative mt-4 min-h-52 flex-1 border-b border-neutral-300"
       >
-        {labels.map((m, i) => (
-          <div key={m} className="flex h-full flex-1 flex-col-reverse items-center gap-[3px]">
-            {series.map((s, n) => (
-              <div
-                key={s.name}
-                {...mark(s.step)}
-                className={`w-3/5 max-w-6 ${n === series.length - 1 ? "rounded-t" : ""} ${ACTIVE}`}
-                style={{ height: `${(s.values[i] / max) * 96}%`, background: fill(s.step) }}
-              />
-            ))}
-          </div>
-        ))}
+        <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
+          {series.map((s, n) => (
+            <path
+              key={s.name}
+              {...mark(s.step)}
+              d={`M${edge(n + 1).join(" L")} L${edge(n).reverse().join(" L")} Z`}
+              fill={fill(s.step)}
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+              className="stroke-white data-active:opacity-85"
+            />
+          ))}
+        </svg>
       </div>
-      <div aria-hidden className="mt-2 flex text-xs text-neutral-600">
+      <div aria-hidden className="mt-2 flex justify-between">
         {labels.map((m) => (
-          <span key={m} className="flex-1 text-center">
-            {m}
-          </span>
+          <span key={m}>{m}</span>
         ))}
       </div>
     </div>
   );
 }
 
-export function Donut() {
-  const parts = SPENDING.series.map((s) => ({ ...s, total: sum(s.values) }));
-  let start = 0;
+const COMMUTE = [
+  { name: "Bike", step: 800, share: 38 },
+  { name: "Train", step: 600, share: 29 },
+  { name: "Walk", step: 400, share: 21 },
+  { name: "Car", step: 200, share: 12 },
+];
+
+/** A hundred cells, one for each percent. */
+export function CommuteGrid() {
+  const cells = COMMUTE.flatMap(({ step, share }) => Array<number>(share).fill(step));
   return (
-    <div className="mt-5 flex flex-1 flex-col items-center justify-between gap-6">
+    <div className="mt-5 flex flex-1 flex-col justify-between gap-5">
       <div
         role="img"
-        aria-label={`Donut chart of spending by category. ${parts.map((p) => `${p.name} ${money(p.total)}`).join(", ")}.`}
-        {...marks(1, 1)}
-        className="relative w-full max-w-52 rounded-full"
+        aria-label={`Grid chart of how people get to work. ${COMMUTE.map((c) => `${c.name} ${c.share}%`).join(", ")}.`}
+        {...marks(1, 10)}
+        className="grid grid-cols-10 gap-1"
       >
-        <svg aria-hidden viewBox="0 0 120 120" className="w-full -rotate-90 fill-none">
-          {parts.map((p) => {
-            const share = (p.total / SPENDING_TOTAL) * 100;
-            const arc = (
-              <circle
-                key={p.name}
-                {...mark(p.step)}
-                cx="60"
-                cy="60"
-                r="50"
-                pathLength="100"
-                stroke={fill(p.step)}
-                strokeDasharray={`${share - 0.9} 100`}
-                strokeDashoffset={-start}
-                pointerEvents="stroke"
-                className="transition-[stroke-width] [stroke-width:15] data-active:[stroke-width:19]"
-              />
-            );
-            start += share;
-            return arc;
-          })}
-        </svg>
-        <p className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-semibold">{money(SPENDING_TOTAL)}</span>
-          <span className="text-xs text-neutral-600">6 months</span>
-        </p>
+        {cells.map((step, i) => (
+          <span key={i} {...mark(step)} className={`aspect-[3/2] rounded-[5px] ${ACTIVE}`} style={{ background: fill(step) }} />
+        ))}
       </div>
-      <ul className="w-full divide-y divide-neutral-200 text-sm">
-        {parts.map((p) => (
-          <li key={p.name} className="flex items-center gap-2 py-2">
-            <span className="size-2.5 rounded-[3px]" style={{ background: fill(p.step) }} />
-            {p.name}
-            <span className="numeric ml-auto font-semibold">{money(p.total)}</span>
+      <ul className="grid grid-cols-2 gap-x-5 gap-y-2 text-sm">
+        {COMMUTE.map((c) => (
+          <li key={c.name} className="flex items-center gap-2">
+            <span className="size-2.5 rounded-[3px]" style={{ background: fill(c.step) }} />
+            {c.name}
+            <span className="numeric ml-auto font-semibold">{c.share}%</span>
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+const WEEK = [
+  ["Thu", 7, 14],
+  ["Fri", 8, 17],
+  ["Sat", 11, 21],
+  ["Sun", 12, 22],
+  ["Mon", 9, 18],
+  ["Tue", 6, 13],
+  ["Wed", 5, 11],
+] as const;
+
+/** Each day's low to high. Warmer days are drawn in a lighter shade, as this sits on a dark card. */
+export function WeekRanges() {
+  const [min, max] = [4, 23];
+  return (
+    <div
+      role="img"
+      aria-label={`Temperatures this week. ${WEEK.map(([day, low, high]) => `${day} ${low} to ${high} degrees`).join(", ")}.`}
+      {...marks(1, 1)}
+      className="flex min-h-52 min-w-0 flex-1 gap-1 rounded-2xl text-sm outline-offset-4 focus-visible:outline-(--brand-100)"
+    >
+      {WEEK.map(([day, low, high]) => {
+        const step = high >= 20 ? 200 : high >= 15 ? 400 : 500;
+        return (
+          <div key={day} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+            <span className="font-semibold">{high}°</span>
+            <span className="relative w-full flex-1">
+              <span
+                {...mark(step)}
+                className="absolute left-1/2 w-4 -translate-x-1/2 rounded-full data-active:outline-2 data-active:outline-offset-2 data-active:outline-(--brand-100)"
+                style={{ top: `${((max - high) / (max - min)) * 100}%`, bottom: `${((low - min) / (max - min)) * 100}%`, background: fill(step) }}
+              />
+            </span>
+            <span className="text-(--brand-200)">{low}°</span>
+            <span>{day}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -203,14 +228,14 @@ export function Heatmap() {
         role="img"
         aria-label={`Orders per weekday over eight weeks. ${DAYS.map((d, i) => `${d}: ${ORDERS[i].join(", ")}`).join(". ")}.`}
         {...marks(1, ORDERS[0].length)}
-        className="flex flex-col gap-0.5"
+        className="flex flex-1 flex-col gap-0.5"
       >
         {ORDERS.map((row, d) => (
-          <div key={DAYS[d]} className="flex items-center gap-0.5">
+          <div key={DAYS[d]} className="flex min-h-7 flex-1 items-center gap-0.5">
             <span className="w-9">{DAYS[d]}</span>
             {row.map((n, w) => {
               const step = HEAT[Math.min(HEAT.length - 1, Math.floor(n / 5))];
-              return <span key={w} {...mark(step)} className={`h-7 flex-1 rounded ${ACTIVE}`} style={{ background: fill(step) }} />;
+              return <span key={w} {...mark(step)} className={`h-full flex-1 rounded ${ACTIVE}`} style={{ background: fill(step) }} />;
             })}
           </div>
         ))}

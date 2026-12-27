@@ -141,9 +141,10 @@ export function PaletteMaker() {
         </section>
 
         <section aria-labelledby="preview-heading">
-          <h2 id="preview-heading" className="display mb-5 text-[1.9rem]">
+          <h2 id="preview-heading" className="display text-[1.9rem]">
             Preview
           </h2>
+          <p className="mb-3 mt-2 text-graphite">Point at or tap any colour to see its name, token and code.</p>
           <PalettePreview shades={shades} />
         </section>
 

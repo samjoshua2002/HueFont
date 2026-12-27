@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { textOn, type Shade } from "@huefont/core";
-import { Apps, Branding, Cards, Charts, Components, Dashboard, Gradients, Headings, Logos, Website } from "./preview/scenes";
+import { Cards } from "./preview/cards";
+import { Apps, Branding, Charts, Components, Dashboard, Gradients, Headings, Logos, Website } from "./preview/scenes";
 import { ShadeTips } from "./preview/shade-tip";
 
 const SCENES: { name: string; Scene: React.ComponentType<{ shades: Shade[] }> }[] = [
