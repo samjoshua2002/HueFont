@@ -251,8 +251,7 @@ export function ImageColours() {
             <div className="min-w-0">
               <h1 className="display text-[clamp(2.35rem,5.4vw,72px)] leading-[0.98]">Every colour in any image.</h1>
             <p className="mt-6 max-w-[42ch] text-[16px] leading-relaxed text-white/65 sm:text-[20px]">
-              Drop in a photo, screenshot or logo. HueFont finds its six main colours, gives you every code, and shows
-              palettes and free photos that match.
+              Free online image color picker and palette generator. Drop a photo, PNG, screenshot or logo to find HEX, RGB, HSL and CMYK colour codes, sample any pixel with an eyedropper, and discover matching palettes.
             </p>
 
             <button
@@ -781,7 +780,7 @@ function AboutImageTool() {
             </h2>
           </div>
           <p className="max-w-[46ch] text-base text-graphite sm:text-lg lg:justify-self-end">
-            Turn any photo, UI screenshot, or brand graphic into clean palettes, colour codes, and production CSS tokens in seconds.
+            Use this free image color finder and palette generator to turn any photo, PNG, or UI graphic into HEX, RGB, HSL, CMYK, and HTML/CSS colour tokens in seconds.
           </p>
         </div>
 

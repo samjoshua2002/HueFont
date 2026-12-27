@@ -55,7 +55,7 @@ export function AboutTools() {
 
               <h3 className="display mt-6 text-[clamp(1.75rem,3vw,2.5rem)]">Style Scanner</h3>
               <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-graphite">
-                Paste any public website URL. HueFont renders the page in a real browser and reads computed fonts, type scale, area-weighted colours, logos, and SVGs—ready to download as a brand kit ZIP.
+                A complete website brand kit and brand guidelines extractor. Paste any public URL to capture computed fonts, type scale, area-weighted colour codes (HEX, RGB, CMYK, HSB), logos, and SVGs in one ZIP.
               </p>
 
               {/* Preview Box */}
@@ -101,7 +101,7 @@ export function AboutTools() {
 
               <h3 className="display mt-6 text-[clamp(1.75rem,3vw,2.5rem)]">Image Color Extractor</h3>
               <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-white/65">
-                Drop, paste, or choose any PNG, JPG, WebP, or SVG. HueFont finds its main colours, gives you a magnified pixel eyedropper, HEX/RGB/HSL/CMYK codes, colour harmonies, and matching photos.
+                A free online image color picker and palette generator. Drop or paste any PNG, JPG, WebP, or SVG to find colour codes (HEX, RGB, HSL, CMYK), sample pixels with a magnified eyedropper, and generate complementary harmonies.
               </p>
 
               {/* Preview Box */}

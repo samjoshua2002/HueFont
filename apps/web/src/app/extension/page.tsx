@@ -5,9 +5,17 @@ import { CtaFooter } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
 
 export const metadata: Metadata = {
-  title: "HueFont for your browser",
+  title: "Image Color Picker Chrome Extension — Pick Colours from Any Site",
   description:
-    "Pick any image on any website and get its main colours, every code and matching free photos. Scan a site's fonts and colours without leaving the page.",
+    "Free Chrome and Edge color picker from image extension. Pick any photo on a webpage to extract its palette, sample pixels with an eyedropper, and scan website fonts and colours without leaving the tab.",
+  keywords: [
+    "image color picker extension",
+    "color picker from image extension",
+    "chrome color picker from image",
+    "chrome pick color from image",
+    "eyedropper browser extension",
+    "website font and color finder",
+  ],
   alternates: { canonical: "/extension" },
 };
 
