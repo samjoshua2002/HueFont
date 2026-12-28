@@ -37,9 +37,11 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       }}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-current/25 transition-colors hover:bg-current/10 ${className}`}
+      className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-current/10 ${className}`}
     >
-      {theme === "dark" ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+      {/* Chosen by the page's theme rather than by state, so the right one shows before the script has loaded. */}
+      <Sun size={20} fill="currentColor" aria-hidden className="[[data-theme=light]_&]:hidden" />
+      <Moon size={20} fill="currentColor" aria-hidden className="hidden [[data-theme=light]_&]:block" />
     </button>
   );
 }

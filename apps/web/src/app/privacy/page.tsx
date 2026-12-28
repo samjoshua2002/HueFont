@@ -39,7 +39,7 @@ export default function PrivacyPage() {
       <Nav>
         <Link
           href="/"
-          className="shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-black transition-colors group-data-[scrolled=true]:bg-black group-data-[scrolled=true]:text-white sm:px-4 sm:py-2"
+          className="shrink-0 whitespace-nowrap rounded-full border border-black/20 px-3.5 py-2 text-sm font-semibold transition-colors hover:border-black/60 sm:px-4.5"
         >
           Back home
         </Link>

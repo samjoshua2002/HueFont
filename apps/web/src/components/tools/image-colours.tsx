@@ -294,7 +294,7 @@ export function ImageColours() {
 
   return (
     <>
-      <Nav solid />
+      <Nav />
       <main
         className="mx-auto flex max-w-[1400px] flex-col gap-8 px-5 pb-20 pt-24 sm:px-8 sm:pt-28 lg:px-12"
         style={imageAccent ? ({ "--img-accent": imageAccent.fill, "--img-ink": imageAccent.ink } as React.CSSProperties) : undefined}

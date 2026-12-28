@@ -24,22 +24,20 @@ const TOOL_LINKS = [
 ];
 
 /**
- * Fixed top navigation. Transparent with white text over dark heroes, solid on scroll or when `solid`.
- * On small screens the links open in a full-screen sheet.
+ * Fixed top navigation: a full-width bar, white in the light theme and black in the dark one.
+ * On small screens the links open in a full-screen sheet. `children` is a page's own button.
  */
-export function Nav({ children, solid = false }: { children?: React.ReactNode; solid?: boolean }) {
+export function Nav({ children }: { children?: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
-  const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
 
-  // Solid after the first few pixels; tucks away while scrolling down, returns on any scroll up.
+  // Tucks away while scrolling down, returns on any scroll up.
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 4);
       if (Math.abs(y - last) > 6) {
         setHidden(y > last && y > 240);
         last = y;
@@ -70,26 +68,18 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
     };
   }, [open]);
 
-  const isSolid = (solid || scrolled) && !open;
-
   return (
     <header
-      data-scrolled={isSolid ? "true" : "false"}
-      className={`group pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 ${
-        hidden && !open ? "-translate-y-[130%]" : ""
-      } ${isSolid ? "" : "surface-dark"}`}
+      className={`fixed inset-x-0 top-0 z-50 text-black transition-[translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
+        hidden && !open ? "-translate-y-full" : ""
+      }`}
     >
-      <div
-        className={`pointer-events-auto relative z-10 mx-auto flex max-w-[1400px] items-center justify-between gap-6 rounded-full border py-2 pl-5 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-6 ${
-          isSolid
-            ? "border-black/10 bg-white/80 text-black shadow-[0_10px_40px_-12px_rgba(0,0,0,0.25)] backdrop-blur-xl"
-            : "border-transparent bg-transparent text-white"
-        }`}
-      >
-        <Logo />
-
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+      {/* Black and white swap places in the dark theme, so this is a white bar in light and a black one in dark. */}
+      <div className="relative z-10 flex h-16 items-center justify-between gap-4 border-b border-black/10 bg-white px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-7">
+          {/* A page's own button needs the room on small phones, where the mark stands in for the full logo. */}
+          <Logo className={children ? "max-[399px]:[&>span]:hidden" : ""} />
+          <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
             {TOOL_LINKS.map((l) => {
               const active = l.match(pathname);
               return (
@@ -97,35 +87,35 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
                   key={l.href}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative inline-flex items-center px-4 py-2 text-[0.92rem] font-medium transition-colors after:absolute after:inset-x-4 after:bottom-1 after:h-[2px] after:origin-left after:transition-transform after:duration-300 ${
-                    active
-                      ? "after:scale-x-100 after:bg-signal"
-                      : `after:scale-x-0 after:bg-current hover:after:scale-x-100 ${isSolid ? "text-black/60 hover:text-black" : "text-white/65 hover:text-white"}`
-                  }`}
+                  className={`whitespace-nowrap py-2 font-medium transition-colors hover:text-black ${active ? "text-black" : "text-black/60"}`}
                 >
                   {l.label}
                 </Link>
               );
             })}
           </nav>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {children}
+
+          <ThemeToggle />
 
           <Link
             href="/extension"
             aria-current={pathname === "/extension" ? "page" : undefined}
             title="Pick colours from images on any website"
-            className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-current/25 px-4 py-2 text-sm font-semibold transition-colors hover:border-current/60 lg:inline-flex"
+            className="hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-black/20 px-4.5 text-sm font-semibold transition-colors hover:border-black/60 lg:inline-flex"
           >
-            <Puzzle size={15} aria-hidden />
+            <Puzzle size={16} aria-hidden />
             Add to browser
           </Link>
 
-          {children}
-
-          <ThemeToggle />
-
           <a
             href="mailto:info@huefont.in"
-            className="hidden shrink-0 whitespace-nowrap btn-accent rounded-full px-4.5 py-2 text-sm font-semibold sm:inline-flex"
+            className={`hidden h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-black px-4.5 text-sm font-semibold text-white transition-colors hover:bg-black/80 ${
+              children ? "lg:inline-flex" : "sm:inline-flex"
+            }`}
           >
             Contact us
           </a>
@@ -136,9 +126,9 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
             aria-expanded={open}
             aria-controls="mobile-sheet"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-current/25 md:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-black/20 md:hidden"
           >
-            {open ? <X size={16} aria-hidden /> : <Menu size={16} aria-hidden />}
+            {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
           </button>
         </div>
       </div>
@@ -147,7 +137,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
         <div
           ref={sheet}
           id="mobile-sheet"
-          className="surface-dark pointer-events-auto fixed inset-0 z-0 flex flex-col bg-black px-5 pb-8 pt-24 text-white sm:px-8 md:hidden"
+          className="surface-dark fixed inset-0 z-0 flex flex-col bg-black px-5 pb-8 pt-24 text-white sm:px-8 md:hidden"
         >
           <p className="sheet-in text-sm font-medium text-white/55">Tools</p>
           <nav aria-label="Mobile" className="mt-6 flex flex-col">
@@ -185,7 +175,7 @@ export function Nav({ children, solid = false }: { children?: React.ReactNode; s
             <a
               href="mailto:info@huefont.in"
               onClick={() => setOpen(false)}
-              className="sheet-in flex h-14 items-center justify-between btn-accent rounded-2xl px-5 text-lg font-semibold"
+              className="sheet-in flex h-14 items-center justify-between rounded-2xl bg-white px-5 text-lg font-semibold text-black"
             >
               Contact us
               <ArrowUpRight size={20} aria-hidden />
